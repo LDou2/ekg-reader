@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 try { process.loadEnvFile(path.join(HERE, '.env')); } catch {}
-const PORT = Number(process.env.PORT) || 5300, HOST = '127.0.0.1'; // PORT override is for testing only
+const PORT = Number(process.env.PORT) || 5300, HOST = process.env.HOST || '127.0.0.1'; // HOST/PORT overridden on Render; local default stays this-Mac-only
 const TOKEN = crypto.randomBytes(16).toString('hex');
 const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
 const MIME = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', gif: 'image/gif' };
@@ -112,13 +112,13 @@ async function speak(text, [lang, voice]) {
 }
 
 let lastSeen = Date.now();
-setInterval(() => { if (Date.now() - lastSeen > 15 * 60e3) process.exit(0); }, 60e3);
+if (!process.env.RENDER_EXTERNAL_HOSTNAME) setInterval(() => { if (Date.now() - lastSeen > 15 * 60e3) process.exit(0); }, 60e3); // auto-quit when idle: local only, not on Render
 const json = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)); };
 
 http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, `http://${HOST}:${PORT}`);
-    if (![`${HOST}:${PORT}`, `localhost:${PORT}`].includes(req.headers.host)) return json(res, 403, { error: 'bad host' });
+    if (![`${HOST}:${PORT}`, `localhost:${PORT}`, process.env.RENDER_EXTERNAL_HOSTNAME].includes(req.headers.host)) return json(res, 403, { error: 'bad host' });
     if (u.pathname === '/api/alive') { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end(HERE + '/'); }
     if (u.pathname === '/' || u.pathname === '/index.html') {
       lastSeen = Date.now();
