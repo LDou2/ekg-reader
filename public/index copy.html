@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>心电图报告解读 · EKG Report Explainer</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --ink:#1d2330; --muted:#6b7385; --line:#dde2ea; --accent:#2563c9; --accent2:#e8f0fc; --warnbg:#fff4e5; --warnline:#e8a33d; --red:#b42318; --redbg:#fdecea; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#15181e; --card:#1f232b; --ink:#e8ebf1; --muted:#9aa2b2; --line:#333946; --accent:#6ea0ff; --accent2:#22314d; --warnbg:#3a2c16; --warnline:#c98a2b; --red:#ff8a80; --redbg:#3d1f1d; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap { max-width:960px; margin:0 auto; padding:0 20px 40px; }
+  .warn { background:var(--warnbg); border:2px solid var(--warnline); border-radius:12px; padding:12px 16px; margin:16px 0 14px; }
+  .warn h2 { margin:0 0 6px; font-size:17px; }
+  .warn p { margin:4px 0; font-size:13.5px; }
+  .warn .sos { color:var(--red); font-weight:600; }
+  .warn .priv { color:var(--muted); font-size:12.5px; }
+  h1 { font-size:22px; margin:6px 0 2px; } .sub { color:var(--muted); font-size:13px; margin-bottom:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:14px; }
+  .card h3 { margin:0 0 10px; font-size:16px; display:flex; align-items:center; gap:8px; }
+  .drop { border:2px dashed var(--line); border-radius:12px; padding:22px; text-align:center; color:var(--muted); cursor:pointer; }
+  .drop.over { border-color:var(--accent); background:var(--accent2); }
+  .files { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+  .file { width:120px; font-size:11.5px; text-align:center; position:relative; }
+  .file .th { height:90px; border:1px solid var(--line); border-radius:8px; display:flex; align-items:center; justify-content:center; overflow:hidden; background:var(--bg); font-size:30px; }
+  .file img { max-width:100%; max-height:100%; }
+  .file .nm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:3px; }
+  .file button { position:absolute; top:-6px; right:-6px; border:0; border-radius:50%; width:22px; height:22px; background:#0008; color:#fff; cursor:pointer; }
+  .row { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px; }
+  label.ack { display:flex; gap:8px; align-items:flex-start; font-size:13.5px; }
+  select { padding:7px 8px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; }
+  button.b { border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:8px; padding:9px 16px; font:inherit; font-weight:600; cursor:pointer; }
+  button.b.o { background:transparent; color:var(--accent); } button.b:disabled { opacity:.45; cursor:default; }
+  button.mini { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:6px; padding:2px 8px; font-size:12.5px; cursor:pointer; font-weight:400; }
+  .status { font-size:13.5px; color:var(--muted); min-height:20px; } .status.err { color:var(--red); }
+  .notable { border:2px solid var(--warnline); }
+  .est { border:2px dashed var(--accent); }
+  .noint { border:2px solid var(--warnline); background:var(--warnbg); }
+  .est .stmt { background:var(--accent2); border-radius:8px; padding:8px 12px; font-weight:600; font-size:14px; margin-bottom:8px; }
+  .conf { font-size:11.5px; padding:1px 7px; border-radius:10px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+  .warn .aiv { font-size:13px; }
+  .urgent { background:var(--redbg); border:1px solid var(--red); color:var(--red); border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:14px; }
+  .meta { color:var(--muted); font-size:13px; margin-bottom:6px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12.5px; color:var(--muted); font-weight:600; }
+  td.v { white-space:nowrap; font-weight:600; }
+  .tag { display:inline-block; font-size:11.5px; padding:1px 7px; border-radius:10px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+  .tag.above, .tag.below { border-color:var(--warnline); color:var(--ink); background:var(--warnbg); }
+  .q { font-family:ui-monospace, Menlo, monospace; font-size:13.5px; background:var(--bg); border-radius:6px; padding:2px 6px; }
+  .mg { font-size:11.5px; color:var(--muted); margin-left:6px; }
+  ul { margin:4px 0; padding-left:20px; } li { margin:4px 0; }
+  .qs label { display:flex; gap:8px; align-items:flex-start; margin:5px 0; }
+  textarea { width:100%; min-height:90px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; font-size:14px; }
+  .notes label { display:block; font-size:13px; color:var(--muted); margin:8px 0 3px; }
+  .print-only { display:none; }
+  html[lang=zh] .en, html[lang=en] .zh { display:none !important; }
+  .top { display:flex; justify-content:flex-end; margin-top:12px; }
+  .langbtn { border:1px solid var(--accent); background:var(--card); color:var(--accent); border-radius:18px; padding:5px 14px; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+  @media print {
+    body { background:#fff; color:#000; font-size:12px; }
+    .no-print, .file button { display:none !important; }
+    .print-only { display:block; }
+    .card { border:1px solid #bbb; break-inside:avoid; }
+    .warn { border-color:#999; background:#fff; }
+    .qs label input:not(:checked) + span { display:none; } .qs label input { display:none; }
+    textarea { border:1px solid #bbb; min-height:0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top no-print"><button class="langbtn" id="langBtn" title="Switch language · 切换语言"></button></div>
+  <div class="warn" id="warning">
+    <h2><span class="zh">⚠️ 仅供就诊准备参考，不用于任何诊断</span><span class="en">⚠️ For visit preparation only — NOT for diagnosis</span></h2>
+    <p class="zh">本应用只用通俗语言解释心电图报告上<b>已印出</b>的数字、术语和结论，帮助您准备向医生提问；报告上明显异常的项目会标出，仅供参考。它不是医疗器械，不会分析心电图波形，不能判断您的心脏是否正常，也不能代替医生。请勿据此自行用药或改变治疗。</p>
+    <p class="en">This app only explains, in plain words, the numbers, terms and statements <b>already printed</b> on your EKG report, to help you prepare questions for your doctor; items the report shows as clearly abnormal are pointed out, for reference only. It is not a medical device, does not read the tracing, cannot tell whether your heart is normal, and does not replace your doctor. Do not start, stop or change any medicine or treatment based on it.</p>
+    <p class="aiv"><span class="zh">📐 如报告上没有印出数值，应用会根据心电图图形由 AI 计算/估算数值——这些数值仅供参考，不可用于任何程度的诊断。</span><span class="en">📐 If the report has no printed numbers, the app shows values calculated/evaluated by AI from the tracing — for reference ONLY, not for any degree of diagnostic use.</span></p>
+    <p class="sos"><span class="zh">🚨 如有胸痛、呼吸困难、晕厥、心跳过快或过慢等症状，请立即拨打 911。</span><span class="en">🚨 If you have chest pain, trouble breathing, fainting, or a very fast or slow heartbeat, call 911 now.</span></p>
+    <p class="priv no-print"><span class="zh">🔒 您选择的文件会发送给 Google Gemini 读取，本机不保存。如愿意，可先遮住姓名和证件号。</span><span class="en">🔒 The file you choose is sent to Google Gemini to be read; nothing is saved here. You may cover your name and ID numbers first.</span></p>
+  </div>
+
+  <h1><span class="zh">🫀 心电图报告解读</span><span class="en">🫀 EKG Report Explainer</span></h1>
+  <div class="sub"><span class="zh">把心电图报告（PDF 或照片，含 Apple Watch 心电图 PDF）变成通俗解释和看医生时要问的问题。</span><span class="en">Turn an EKG/ECG report (PDF or photo, including Apple Watch ECG PDFs) into plain explanations and questions for your doctor.</span></div>
+
+  <div class="card no-print">
+    <h3><span class="zh">1 · 选择报告</span><span class="en">1 · Choose the report</span></h3>
+    <div class="drop" id="drop"><span class="zh">点击选择或拖入 PDF / 照片（最多 6 个，含 iPhone HEIC）</span><span class="en">Click to choose, or drag PDF / photos here (up to 6, iPhone HEIC OK)</span></div>
+    <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.heif,application/pdf,image/*" multiple hidden>
+    <div class="files" id="files"></div>
+    <div class="row">
+      <label class="ack"><input type="checkbox" id="ack"> <span class="zh">我明白这只是帮助理解报告的参考，不是诊断。</span><span class="en">I understand this only helps me understand the report and is not a diagnosis.</span></label>
+    </div>
+    <div class="row">
+      <button class="b" id="go" disabled><span class="zh">🔎 解读报告</span><span class="en">🔎 Explain the report</span></button>
+      <span class="status" id="status"></span>
+    </div>
+  </div>
+
+  <div id="out"></div>
+
+  <div class="card notes" id="notesCard" style="display:none">
+    <h3><span class="zh">📝 我的就诊笔记</span><span class="en">📝 My notes for the visit</span></h3>
+    <label><span class="zh">症状（何时开始、多久一次、做什么时出现）</span><span class="en">Symptoms (when they started, how often, what you were doing)</span></label>
+    <textarea id="nSym"></textarea>
+    <label><span class="zh">正在服用的药物和剂量</span><span class="en">Medicines and doses</span></label>
+    <textarea id="nMed"></textarea>
+    <label><span class="zh">我自己的问题</span><span class="en">My own questions</span></label>
+    <textarea id="nQ"></textarea>
+  </div>
+
+  <div class="row no-print" id="actions" style="display:none">
+    <button class="b" id="print"><span class="zh">🖨️ 打印 / 存为 PDF</span><span class="en">🖨️ Print / Save as PDF</span></button>
+    <button class="b o" id="speak"><span class="zh">🔊 朗读</span><span class="en">🔊 Read aloud</span></button>
+    <select id="voice" title="Voice · 声音"><option value="f">👩 女声 · Female</option><option value="m">👨 男声 · Male</option></select>
+    <button class="b o" id="stop" style="display:none"><span class="zh">⏹ 停止</span><span class="en">⏹ Stop</span></button>
+  </div>
+  <p class="print-only" style="font-size:11px;color:#555"><span class="zh">由“心电图报告解读”整理 · 仅供就诊准备参考 · 不是诊断</span><span class="en">Prepared with EKG Report Explainer · for visit preparation only · not a diagnosis</span></p>
+</div>
+
+<script>
+const TOKEN = '__TOKEN__';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let files = [], result = null, results = {};
+let playing = null; // the voice now reading: { stop() }
+let LANG = localStorage.getItem('ekg.lang') === 'en' ? 'en' : 'zh';
+const T = (zh, en) => (LANG === 'en' ? en : zh);
+
+// ── settings remembered on this Mac ──
+$('ack').checked = localStorage.getItem('ekg.ack') === '1';
+['nSym', 'nMed', 'nQ'].forEach((id) => { $(id).value = localStorage.getItem('ekg.' + id) || ''; $(id).oninput = () => localStorage.setItem('ekg.' + id, $(id).value); });
+$('ack').onchange = () => { localStorage.setItem('ekg.ack', $('ack').checked ? '1' : ''); ready(); };
+function setLang(l) {
+  LANG = l; localStorage.setItem('ekg.lang', l);
+  document.documentElement.lang = l; document.title = T('心电图报告解读', 'EKG Report Explainer');
+  $('langBtn').textContent = l === 'en' ? '中文' : 'English';
+  status(''); if (playing) { playing.stop(); done(); }
+  if (results[l]) { result = results[l]; render(result); } else if (result) explain(); // the other language was read already → no new reading needed
+}
+$('langBtn').onclick = () => setLang(LANG === 'en' ? 'zh' : 'en');
+setLang(LANG);
+const ready = () => { $('go').disabled = !(files.length && $('ack').checked); };
+setInterval(() => fetch('/api/ping', { headers: { 'x-token': TOKEN } }).catch(() => {}), 60e3);
+
+// ── files ──
+$('drop').onclick = () => $('file').click();
+$('file').onchange = () => { add([...$('file').files]); $('file').value = ''; };
+['dragover', 'dragenter'].forEach((e) => $('drop').addEventListener(e, (ev) => { ev.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach((e) => $('drop').addEventListener(e, () => $('drop').classList.remove('over')));
+$('drop').addEventListener('drop', (ev) => { ev.preventDefault(); add([...ev.dataTransfer.files]); });
+function add(list) {
+  const ok = list.filter((f) => /\.(pdf|png|jpe?g|webp|heic|heif)$/i.test(f.name));
+  if (ok.length < list.length) status(T('只支持 PDF 和图片', 'Only PDF and pictures'), true);
+  files = [...files, ...ok].slice(0, 6); results = {}; // a new report: forget earlier readings
+  const big = files.reduce((n, f) => n + f.size, 0);
+  if (big > 19e6) { status(T('文件太大（总共最多约 19 MB）', 'Files too big (about 19 MB in all)'), true); files = files.slice(0, -ok.length || undefined); }
+  showFiles(); ready();
+}
+function showFiles() {
+  $('files').innerHTML = files.map((f, i) => {
+    const pic = /\.(png|jpe?g|webp)$/i.test(f.name) ? `<img src="${URL.createObjectURL(f)}" alt="">` : /\.pdf$/i.test(f.name) ? '📄' : '🖼️';
+    return `<div class="file"><div class="th">${pic}</div><div class="nm" title="${esc(f.name)}">${esc(f.name)}</div><button data-i="${i}" title="Remove">✕</button></div>`;
+  }).join('');
+}
+$('files').onclick = (e) => { const b = e.target.closest('button'); if (b) { files.splice(+b.dataset.i, 1); results = {}; showFiles(); ready(); } };
+function status(m, err) { $('status').textContent = m; $('status').className = 'status' + (err ? ' err' : ''); }
+const b64 = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = () => rej(r.error); r.readAsDataURL(f); });
+
+// ── explain ──
+$('go').onclick = () => explain();
+async function explain() {
+  if (!files.length || !$('ack').checked) return;
+  $('go').disabled = true; status(T('正在读取报告，约 20–40 秒 …', 'Reading the report, about 20–40 seconds …'));
+  try {
+    const lang = LANG; const payload = { lang, files: await Promise.all(files.map(async (f) => ({ name: f.name, mime: f.type, data: await b64(f) }))) };
+    const r = await fetch('/api/explain', { method: 'POST', headers: { 'x-token': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    if (r.status === 403) { location.reload(); return; }
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText);
+    results[lang] = j; if (lang === LANG) { result = j; render(j); status(''); }
+  } catch (e) { status('⚠️ ' + e.message, true); }
+  ready();
+}
+
+const L = () => (LANG === 'en'
+  ? { within: 'within the general range', above: 'above the general range', below: 'below the general range', not_applicable: '—',
+      over: 'What the report says, in plain words', meas: 'Printed measurements', item: 'Item', val: 'Printed value', cmp: 'Compared with general range', rng: 'General adult range', mean: 'What it means',
+      stm: 'Printed statements (interpretation)', mg: 'machine-generated — a doctor must confirm', terms: 'Words on the report', qs: 'Questions to ask your doctor', qsTip: 'Untick any you don’t want printed.',
+      unr: 'Could not read clearly', notEkg: 'This does not look like an EKG/ECG report. Please choose the EKG report itself.',
+      urgent: 'The report includes words that doctors treat as urgent:', urgent2: 'Contact your doctor promptly. If you have symptoms now, call 911.',
+      rangeNote: 'General ranges are for education only; normal values vary with age, sex, medicines and the machine. Your doctor interprets your report.',
+      nt: 'Worth noting (for reference only)', ntTip: 'Items that look clearly abnormal according to what is printed on the report. Not a diagnosis — ask your doctor what each means for you.',
+      ntNone: 'Nothing printed on the report stands out as clearly abnormal. This does not mean your heart is normal — only your doctor can say that.', srcV: 'printed value', srcS: 'printed statement',
+      est: 'Estimated from the tracing by AI', estStmt: 'These values are NOT on the original EKG. They are calculated/evaluated by AI for reference ONLY, not for any degree of diagnostic use.',
+      estVal: 'AI estimate', estHow: 'How it was estimated', estConf: 'Confidence', c_low: 'low', c_medium: 'medium', c_high: 'high',
+      estNote: 'In our tests with sample EKGs, these AI estimates were sometimes off by 10–20 bpm (heart rate) and 20–40 ms (intervals), especially on busy 12-lead pictures. They are not compared with normal ranges. Ask your doctor to measure.',
+      estNo: 'The AI could not estimate values from this picture:',
+      noInt: 'This report has no printed interpretation', noIntText: 'The app does NOT check the heart tracing for problems, so no warning here does NOT mean the EKG is normal. Please have a doctor read this EKG. If you have symptoms now, call 911.' }
+  : { within: '在一般范围内', above: '高于一般范围', below: '低于一般范围', not_applicable: '—',
+      over: '报告内容的通俗说明', meas: '报告上印出的测量值', item: '项目', val: '报告数值', cmp: '与一般范围相比', rng: '一般成人范围', mean: '含义',
+      stm: '报告上印出的结论', mg: '机器自动生成，须由医生确认', terms: '报告上的术语', qs: '可以问医生的问题', qsTip: '不想打印的问题可取消勾选。',
+      unr: '看不清的部分', notEkg: '这似乎不是心电图报告，请选择心电图报告本身。',
+      urgent: '报告中有医生视为紧急的字样：', urgent2: '请尽快联系您的医生；如现在有症状，请立即拨打 911。',
+      rangeNote: '一般范围仅供了解；正常值因年龄、性别、药物和仪器而异，请以医生的解读为准。',
+      nt: '值得留意（仅供参考）', ntTip: '根据报告上印出的内容，明显异常的项目。这不是诊断——请问医生这些对您意味着什么。',
+      ntNone: '报告上印出的内容中没有明显异常的项目。这并不代表心脏一定正常——只有医生能判断。', srcV: '报告数值', srcS: '报告结论',
+      est: 'AI 根据图形估算的数值', estStmt: '以下数值不在原始心电图报告上，由 AI 计算/评估，仅供参考，不可用于任何程度的诊断。',
+      estVal: 'AI 估算值', estHow: '估算方法', estConf: '可信度', c_low: '低', c_medium: '中', c_high: '高',
+      estNote: '我们用样例心电图测试时，AI 估算值有时相差 10–20 次/分（心率）和 20–40 毫秒（间期），在复杂的 12 导联图上尤其如此。估算值不与正常范围比较。请让医生测量。',
+      estNo: 'AI 无法从此图片估算数值：',
+      noInt: '此报告上没有印出的结论', noIntText: '本应用不检查心电图波形是否有问题，因此这里没有警示并不代表心电图正常。请让医生阅读这份心电图。如现在有症状，请立即拨打 911。' });
+
+function render(j) {
+  const t = L(); let h = '';
+  if (!j.is_ekg) { $('out').innerHTML = `<div class="card">${esc(t.notEkg)}</div>`; $('actions').style.display = 'none'; $('notesCard').style.display = 'none'; return; }
+  if (j.urgent_words?.length) h += `<div class="urgent">🚨 ${esc(t.urgent)} <b>${j.urgent_words.map(esc).join('、')}</b><br>${esc(t.urgent2)}</div>`;
+  h += `<div class="card"><h3>📋 ${esc(t.over)}</h3><div class="meta">${[j.doc_type, j.recording_date, j.device_source].filter(Boolean).map(esc).join(' · ')}</div><p style="margin:4px 0">${esc(j.overview)}</p></div>`;
+  h += `<div class="card notable"><h3>⚑ ${esc(t.nt)}</h3><p class="meta">${esc(t.ntTip)}</p>` + (j.notable?.length
+    ? '<ul>' + j.notable.map((x) => `<li><b>${esc(x.item)}</b> <span class="tag">${esc(x.source === 'printed_value' ? t.srcV : t.srcS)}</span><br>${esc(x.plain)}</li>`).join('') + '</ul>'
+    : `<p style="margin:4px 0">${esc(t.ntNone)}</p>`) + '</div>';
+  if (j.measurements?.length) h += `<div class="card"><h3>📏 ${esc(t.meas)}</h3><table><tr><th>${t.item}</th><th>${t.val}</th><th>${t.cmp}</th><th>${t.rng}</th><th>${t.mean}</th></tr>` +
+    j.measurements.map((m) => `<tr><td>${esc(m.name)}</td><td class="v">${esc(m.printed_value)}${m.unit && !String(m.printed_value).toLowerCase().includes(String(m.unit).toLowerCase()) ? ' ' + esc(m.unit) : ''}</td><td><span class="tag ${esc(m.compared)}">${esc(t[m.compared] || '—')}</span></td><td>${esc(m.general_range || '—')}</td><td>${esc(m.plain_meaning)}</td></tr>`).join('') +
+    `</table><p class="meta" style="margin-top:8px">${esc(t.rangeNote)}</p></div>`;
+  if (!j.printed_statements?.length) h += `<div class="card noint"><h3>⚠️ ${esc(t.noInt)}</h3><p style="margin:4px 0">${esc(t.noIntText)}</p></div>`;
+  const e = j.estimates;
+  if (e && (e.possible ? e.items?.length : e.reason_if_not)) {
+    h += `<div class="card est"><h3>📐 ${esc(t.est)}</h3><div class="stmt">⚠️ ${esc(t.estStmt)}</div>` + (e.possible
+      ? `<table><tr><th>${t.item}</th><th>${t.estVal}</th><th>${t.estHow}</th><th>${t.estConf}</th></tr>` +
+        e.items.map((x) => `<tr><td>${esc(x.name)}</td><td class="v">≈ ${esc(x.value)}${x.unit && !String(x.value).includes(x.unit) ? ' ' + esc(x.unit) : ''}</td><td>${esc(x.how)}</td><td><span class="conf">${esc(t['c_' + x.confidence] || x.confidence)}</span></td></tr>`).join('') +
+        `</table><p class="meta" style="margin-top:8px">${esc(t.estNote)}${e.paper_speed ? ' · ' + esc(e.paper_speed) : ''}</p>`
+      : `<p style="margin:4px 0">${esc(t.estNo)} ${esc(e.reason_if_not || '')}</p>`) + '</div>';
+  }
+  if (j.printed_statements?.length) h += `<div class="card"><h3>🧾 ${esc(t.stm)}</h3><ul>` + j.printed_statements.map((s) =>
+    `<li><span class="q">${esc(s.quote)}</span>${s.machine_generated ? `<span class="mg">(${esc(t.mg)})</span>` : ''}<br>${esc(s.plain_explanation)}</li>`).join('') + '</ul></div>';
+  if (j.terms?.length) h += `<div class="card"><h3>📖 ${esc(t.terms)}</h3><ul>` + j.terms.map((x) => `<li><b>${esc(x.term)}</b>：${esc(x.plain)}</li>`).join('') + '</ul></div>';
+  if (j.questions?.length) h += `<div class="card qs"><h3>❓ ${esc(t.qs)}</h3><p class="meta no-print">${esc(t.qsTip)}</p>` + j.questions.map((q) => `<label><input type="checkbox" checked><span>${esc(q)}</span></label>`).join('') + '</div>';
+  if (j.unreadable?.length) h += `<div class="card"><h3>🔍 ${esc(t.unr)}</h3><ul>` + j.unreadable.map((x) => `<li>${esc(x)}</li>`).join('') + '</ul></div>';
+  $('out').innerHTML = h; $('notesCard').style.display = ''; $('actions').style.display = '';
+  $('out').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── print & read aloud ──
+$('print').onclick = () => window.print();
+// Natural voices: the text is read in short parts by Azure neural voices (next part fetched while one plays).
+// If the voice service fails, the Mac voice is used instead.
+$('voice').value = localStorage.getItem('ekg.voice') || 'f';
+$('voice').onchange = () => localStorage.setItem('ekg.voice', $('voice').value);
+function speechParts() {
+  const t = L(), r = result, out = [];
+  out.push(r.overview);
+  if (r.notable?.length) { out.push(t.nt + '。'); r.notable.forEach((x) => out.push(x.plain)); }
+  (r.printed_statements || []).forEach((x) => out.push(x.plain_explanation));
+  if (r.questions?.length) { out.push(t.qs + '：'); r.questions.forEach((q) => out.push(q)); }
+  const chunks = []; let cur = ''; // join into parts of up to ~700 characters (fewer requests, natural flow)
+  for (const p of out.filter(Boolean)) { if (cur && (cur + p).length > 700) { chunks.push(cur); cur = ''; } cur += (cur ? ' ' : '') + p; }
+  if (cur) chunks.push(cur);
+  return chunks;
+}
+const tts = (text, voice) => fetch('/api/tts', { method: 'POST', headers: { 'x-token': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice }) })
+  .then((r) => { if (!r.ok) throw new Error('voice ' + r.status); return r.blob(); });
+function macVoice(parts) { // fallback
+  const zh = LANG !== 'en'; speechSynthesis.cancel();
+  const v = speechSynthesis.getVoices().find((x) => (zh ? /^zh[-_]CN/i : /^en[-_]US/i).test(x.lang));
+  parts.forEach((p, i, a) => { const u = new SpeechSynthesisUtterance(p); u.lang = zh ? 'zh-CN' : 'en-US'; if (v) u.voice = v; if (i === a.length - 1) u.onend = done; speechSynthesis.speak(u); });
+  playing = { stop: () => speechSynthesis.cancel() };
+}
+function done() { playing = null; $('stop').style.display = 'none'; $('speak').disabled = false; }
+$('speak').onclick = async () => {
+  if (!result || playing) return;
+  const parts = speechParts(), voice = (LANG === 'en' ? 'en-' : 'zh-') + $('voice').value;
+  let stopped = false; const audio = new Audio();
+  playing = { stop: () => { stopped = true; audio.pause(); } };
+  $('stop').style.display = ''; $('speak').disabled = true; status(T('正在准备语音…', 'Preparing the voice…'));
+  try {
+    let next = tts(parts[0], voice);
+    for (let i = 0; i < parts.length && !stopped; i++) {
+      const blob = await next;
+      if (i + 1 < parts.length) next = tts(parts[i + 1], voice); // fetch the next part while this one plays
+      if (stopped) break;
+      status(''); audio.src = URL.createObjectURL(blob);
+      await audio.play();
+      await new Promise((ok) => { audio.onended = ok; audio.onpause = () => { if (stopped) ok(); }; });
+      URL.revokeObjectURL(audio.src);
+    }
+    done();
+  } catch (e) {
+    if (stopped) return done();
+    status(T('自然语音暂不可用，改用电脑自带语音。', 'Natural voice unavailable — using the Mac voice.'), true);
+    macVoice(parts);
+  }
+};
+$('stop').onclick = () => { playing?.stop(); done(); status(''); };
+</script>
+</body>
+</html>
