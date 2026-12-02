@@ -160,7 +160,8 @@ function add(list) {
   if (big > 19e6) { status(T('文件太大（总共最多约 19 MB）', 'Files too big (about 19 MB in all)'), true); files = files.slice(0, -ok.length || undefined); }
   showFiles(); ready();
 }
-function showFiles() {
+function clearOut() { result = null; results = {}; $('out').innerHTML = ''; $('notesCard').style.display = 'none'; $('actions').style.display = 'none'; if (playing) { playing.stop(); done(); } }
+function showFiles() { if (!files.length) clearOut();
   $('files').innerHTML = files.map((f, i) => {
     const pic = /\.(png|jpe?g|webp)$/i.test(f.name) ? `<img src="${URL.createObjectURL(f)}" alt="">` : /\.pdf$/i.test(f.name) ? '📄' : '🖼️';
     return `<div class="file"><div class="th">${pic}</div><div class="nm" title="${esc(f.name)}">${esc(f.name)}</div><button data-i="${i}" title="Remove">✕</button></div>`;
@@ -199,7 +200,8 @@ const L = () => (LANG === 'en'
       ntNone: 'Nothing printed on the report stands out as clearly abnormal. This does not mean your heart is normal — only your doctor can say that.', srcV: 'printed value', srcS: 'printed statement',
       est: 'Estimated from the tracing by AI', estStmt: 'These values are NOT on the original EKG. They are calculated/evaluated by AI for reference ONLY, not for any degree of diagnostic use.',
       estVal: 'AI estimate', estHow: 'How it was estimated', estConf: 'Confidence', c_low: 'low', c_medium: 'medium', c_high: 'high',
-      estNote: 'In our tests with sample EKGs, these AI estimates were sometimes off by 10–20 bpm (heart rate) and 20–40 ms (intervals), especially on busy 12-lead pictures. They are not compared with normal ranges. Ask your doctor to measure.',
+      estNote: 'In our tests with sample EKGs, these AI estimates were sometimes off by 10–20 bpm (heart rate) and 20–40 ms (intervals), especially on busy 12-lead pictures. Ask your doctor to measure.',
+      estRanges: 'General adult reference ranges (for learning only — not a judgment of this report): HR 60–100 bpm · PR 120–200 ms · QRS < 120 ms · QT about 350–450 ms (varies with heart rate) · QTc men < 450 ms, women < 470 ms',
       estNo: 'The AI could not estimate values from this picture:',
       noInt: 'This report has no printed interpretation', noIntText: 'The app does NOT check the heart tracing for problems, so no warning here does NOT mean the EKG is normal. Please have a doctor read this EKG. If you have symptoms now, call 911.' }
   : { within: '在一般范围内', above: '高于一般范围', below: '低于一般范围', not_applicable: '—',
@@ -212,7 +214,8 @@ const L = () => (LANG === 'en'
       ntNone: '报告上印出的内容中没有明显异常的项目。这并不代表心脏一定正常——只有医生能判断。', srcV: '报告数值', srcS: '报告结论',
       est: 'AI 根据图形估算的数值', estStmt: '以下数值不在原始心电图报告上，由 AI 计算/评估，仅供参考，不可用于任何程度的诊断。',
       estVal: 'AI 估算值', estHow: '估算方法', estConf: '可信度', c_low: '低', c_medium: '中', c_high: '高',
-      estNote: '我们用样例心电图测试时，AI 估算值有时相差 10–20 次/分（心率）和 20–40 毫秒（间期），在复杂的 12 导联图上尤其如此。估算值不与正常范围比较。请让医生测量。',
+      estNote: '我们用样例心电图测试时，AI 估算值有时相差 10–20 次/分（心率）和 20–40 毫秒（间期），在复杂的 12 导联图上尤其如此。请让医生测量。',
+      estRanges: '成人一般参考范围（仅供学习，不是对本报告的判断）：心率 HR 60–100 次/分 · PR 间期 120–200 ms · QRS 时限 < 120 ms · QT 约 350–450 ms（随心率变化）· QTc 男 < 450 ms、女 < 470 ms',
       estNo: 'AI 无法从此图片估算数值：',
       noInt: '此报告上没有印出的结论', noIntText: '本应用不检查心电图波形是否有问题，因此这里没有警示并不代表心电图正常。请让医生阅读这份心电图。如现在有症状，请立即拨打 911。' });
 
@@ -233,7 +236,7 @@ function render(j) {
     h += `<div class="card est"><h3>📐 ${esc(t.est)}</h3><div class="stmt">⚠️ ${esc(t.estStmt)}</div>` + (e.possible
       ? `<table><tr><th>${t.item}</th><th>${t.estVal}</th><th>${t.estHow}</th><th>${t.estConf}</th></tr>` +
         e.items.map((x) => `<tr><td>${esc(x.name)}</td><td class="v">≈ ${esc(x.value)}${x.unit && !String(x.value).includes(x.unit) ? ' ' + esc(x.unit) : ''}</td><td>${esc(x.how)}</td><td><span class="conf">${esc(t['c_' + x.confidence] || x.confidence)}</span></td></tr>`).join('') +
-        `</table><p class="meta" style="margin-top:8px">${esc(t.estNote)}${e.paper_speed ? ' · ' + esc(e.paper_speed) : ''}</p>`
+        `</table><p class="meta" style="margin-top:8px">${esc(t.estRanges)}</p><p class="meta" style="margin-top:4px">${esc(t.estNote)}${e.paper_speed ? ' · ' + esc(e.paper_speed) : ''}</p>`
       : `<p style="margin:4px 0">${esc(t.estNo)} ${esc(e.reason_if_not || '')}</p>`) + '</div>';
   }
   if (j.printed_statements?.length) h += `<div class="card"><h3>🧾 ${esc(t.stm)}</h3><ul>` + j.printed_statements.map((s) =>
