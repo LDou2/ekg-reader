@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>心脏病相关化验项目 · Heart Disease Lab Tests</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+    </style>
+    <style>
+      :root {
+        --bg: #f5f5f2;
+        --card: #ffffff;
+        --ink: #1d2422;
+        --muted: #5a6561;
+        --faint: #8a948f;
+        --line: #e0e3de;
+        --accent: #a61e2e;
+        --accent-soft: #fbeeee;
+        --teal: #0e6b64;
+        --teal-soft: #e7f2f0;
+        --ok: #1e7d4f;
+        --ok-bg: #e6f3ec;
+        --mid: #9a6a08;
+        --mid-bg: #faf0d7;
+        --bad: #b3261e;
+        --bad-bg: #fbe9e7;
+        --lo: #7a5c00;
+        --lo-bg: #f3ecd4;
+        --shadow: 0 1px 2px rgba(20, 30, 25, .05), 0 4px 14px rgba(20, 30, 25, .05);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131719;
+          --card: #1c2225;
+          --ink: #e9edeb;
+          --muted: #a7b1ac;
+          --faint: #7d8883;
+          --line: #2d363a;
+          --accent: #e0707d;
+          --accent-soft: #332024;
+          --teal: #4db8ae;
+          --teal-soft: #17302d;
+          --ok: #5cc48d;
+          --ok-bg: #17301f;
+          --mid: #e0aa3e;
+          --mid-bg: #33270d;
+          --bad: #ef8a80;
+          --bad-bg: #381d1a;
+          --lo: #d9bc55;
+          --lo-bg: #2e2a12;
+          --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", Roboto, sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      .serif { font-family: Iowan Old Style, Palatino, Palatino Linotype, Georgia, "Songti SC", "STSong", "Noto Serif SC", serif; }
+      .wrap { max-width: 920px; margin: 0 auto; padding: 0 18px 56px; }
+
+      /* ---------- top bar / language toggle ---------- */
+      .topbar {
+        position: sticky; top: 0; z-index: 20;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+      }
+      .topbar-in { max-width: 920px; margin: 0 auto; padding: 8px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .topbar .brand { font-size: 13px; letter-spacing: .04em; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+      .brand .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+      .lang-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--card); }
+      .lang-toggle button {
+        border: 0; background: transparent; color: var(--muted);
+        font: inherit; font-size: 14px; padding: 6px 16px; cursor: pointer; min-height: 36px;
+      }
+      .lang-toggle button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+      @media (prefers-color-scheme: dark) { .lang-toggle button[aria-pressed="true"] { color: #16181a; } }
+
+      /* ---------- hero ---------- */
+      header.hero { padding: 34px 0 6px; }
+      .hero h1 { font-size: clamp(28px, 5.4vw, 42px); line-height: 1.15; margin: 0 0 10px; font-weight: 700; letter-spacing: -.01em; }
+      .hero h1 .accent { color: var(--accent); }
+      .hero p.lede { font-size: 17px; color: var(--muted); margin: 0; max-width: 640px; }
+      .hero .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+      .hero .stats > span { font-size: 13px; color: var(--muted); border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 5px 12px; }
+      .hero .stats b { color: var(--ink); font-weight: 650; }
+
+      .note-box {
+        margin-top: 22px; background: var(--teal-soft); border: 1px solid color-mix(in srgb, var(--teal) 30%, var(--line));
+        border-radius: 10px; padding: 14px 16px; font-size: 14.5px;
+      }
+      .note-box h2 { margin: 0 0 6px; font-size: 15px; color: var(--teal); }
+      .note-box p { margin: 0; color: var(--ink); }
+      .note-box p + p { margin-top: 6px; }
+
+      /* ---------- checker ---------- */
+      section.checker {
+        margin-top: 26px; background: var(--card); border: 1px solid var(--line);
+        border-radius: 14px; box-shadow: var(--shadow); padding: 20px;
+      }
+      .checker h2 { margin: 0 0 4px; font-size: 20px; }
+      .checker .sub { color: var(--muted); font-size: 14.5px; margin: 0 0 16px; }
+      .checker-grid { display: grid; grid-template-columns: 1.3fr .8fr .7fr; gap: 10px; }
+      .checker label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+      .checker select, .checker input {
+        width: 100%; font: inherit; font-size: 16px; padding: 9px 10px;
+        border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); min-height: 44px;
+      }
+      .checker select:focus, .checker input:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+      .bar-wrap { margin-top: 20px; }
+      .bar {
+        position: relative; height: 16px; border-radius: 8px; overflow: visible; display: flex;
+      }
+      .bar .seg { height: 100%; }
+      .bar .seg:first-child { border-radius: 8px 0 0 8px; }
+      .bar .seg:last-child { border-radius: 0 8px 8px 0; }
+      .seg.ok { background: var(--ok); opacity: .75; }
+      .seg.mid { background: var(--mid); opacity: .65; }
+      .seg.bad { background: var(--bad); opacity: .7; }
+      .seg.lo { background: var(--lo); opacity: .6; }
+      .marker {
+        position: absolute; top: -7px; width: 3px; height: 30px; background: var(--ink); border-radius: 2px;
+        transform: translateX(-50%); transition: left .35s ease; display: none;
+      }
+      .marker::after {
+        content: ""; position: absolute; top: -7px; left: 50%; transform: translateX(-50%);
+        border: 6px solid transparent; border-top: 7px solid var(--ink);
+      }
+      .bar-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--faint); margin-top: 6px; }
+      .verdict { margin-top: 14px; font-size: 15.5px; min-height: 24px; }
+      .verdict .pill { display: inline-block; font-size: 13px; font-weight: 650; padding: 3px 10px; border-radius: 999px; margin-right: 8px; vertical-align: 1px; }
+      .pill.ok { background: var(--ok-bg); color: var(--ok); }
+      .pill.mid { background: var(--mid-bg); color: var(--mid); }
+      .pill.bad { background: var(--bad-bg); color: var(--bad); }
+      .pill.lo { background: var(--lo-bg); color: var(--lo); }
+      .verdict .hint { color: var(--muted); font-size: 14px; }
+
+      /* ---------- filters ---------- */
+      .filters { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .filters .chip {
+        border: 1px solid var(--line); background: var(--card); color: var(--muted);
+        border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer; min-height: 38px;
+      }
+      .filters .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+      .search { flex: 1 1 180px; }
+      .search input {
+        width: 100%; font: inherit; font-size: 15px; padding: 9px 12px; min-height: 40px;
+        border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink);
+      }
+      .search input:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+      .no-results { display: none; text-align: center; color: var(--muted); padding: 34px 0; font-size: 15px; }
+
+      /* ---------- category sections & cards ---------- */
+      section.cat { margin-top: 34px; }
+      .cat-head { display: flex; align-items: baseline; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+      .cat-head h2 { margin: 0; font-size: 22px; }
+      .cat-head .cat-sub { color: var(--muted); font-size: 14px; }
+      .cat-head .count { margin-left: auto; color: var(--faint); font-size: 13px; white-space: nowrap; }
+      .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+      .card {
+        background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+        box-shadow: var(--shadow); padding: 16px 17px 14px; display: flex; flex-direction: column;
+      }
+      .card .name-row { display: flex; align-items: flex-start; gap: 10px; }
+      .card .name-row > div { min-width: 0; flex: 1; }
+      .card .abbr {
+        flex: none; font-size: 12.5px; font-weight: 700; letter-spacing: .02em;
+        background: var(--accent-soft); color: var(--accent); border-radius: 6px; padding: 4px 8px; margin-top: 2px;
+        max-width: 42%;
+      }
+      .card h3 { margin: 0; font-size: 17.5px; line-height: 1.3; overflow-wrap: anywhere; word-break: break-all; }
+      .card .en-name { font-size: 13px; color: var(--faint); margin-top: 1px; }
+      .card .what { font-size: 14.5px; color: var(--muted); margin: 9px 0 0; }
+      .ranges { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+      .ranges li { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
+      .ranges .tag { flex: none; font-size: 12px; font-weight: 650; padding: 2px 8px; border-radius: 999px; min-width: 52px; text-align: center; }
+      .tag.ok { background: var(--ok-bg); color: var(--ok); }
+      .tag.mid { background: var(--mid-bg); color: var(--mid); }
+      .tag.bad { background: var(--bad-bg); color: var(--bad); }
+      .tag.lo { background: var(--lo-bg); color: var(--lo); }
+      .tag.info { background: var(--teal-soft); color: var(--teal); }
+      .ranges .val { font-variant-numeric: tabular-nums; font-weight: 550; }
+      .ranges .unit { color: var(--faint); font-size: 12.5px; font-weight: 400; }
+      .interp { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+      .interp p { margin: 0; }
+      .interp .k { font-weight: 650; }
+      .interp .k.up { color: var(--bad); }
+      .interp .k.down { color: var(--mid); }
+      .card .note { margin-top: 10px; font-size: 13.5px; color: var(--muted); background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+      .card .note b { color: var(--teal); font-weight: 650; }
+
+      /* ---------- footer ---------- */
+      footer { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 18px; font-size: 13.5px; color: var(--muted); }
+      footer p { margin: 0 0 8px; }
+      footer .warn { color: var(--accent); font-weight: 600; }
+
+      @media (max-width: 720px) {
+        .cards { grid-template-columns: 1fr; }
+        .card h3 { font-size: 15.5px; }
+        .checker-grid { grid-template-columns: 1fr 1fr; }
+        .checker-grid .f-test { grid-column: 1 / -1; }
+        .cat-head { flex-wrap: wrap; }
+        .cat-head .count { margin-left: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .marker { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="topbar-in">
+        <div class="brand"><span class="dot"></span><span data-i18n="brand">心脏健康 · 化验参考</span></div>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" id="btn-zh" aria-pressed="true">中文</button>
+          <button type="button" id="btn-en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div style="margin:6px 0 10px"><a href="/" style="display:inline-block;padding:7px 14px;border:1.5px solid currentColor;border-radius:999px;text-decoration:none;font-weight:600">← 返回主页 · Back to EKG Reader</a></div>
+      <header class="hero">
+        <h1 class="serif" data-i18n="h1">心脏病相关<span class="accent">化验项目</span></h1>
+        <p class="lede" data-i18n="lede">医生评估心脏病时常开的血液化验：每一项测什么、参考范围是多少、偏高或偏低意味着什么。一页看懂你的化验单。</p>
+        <div class="stats">
+          <span><b>21</b> <span data-i18n="statTests">个项目</span></span>
+          <span><b>4</b> <span data-i18n="statCats">大类</span></span>
+          <span data-i18n="statUse">用于风险评估 · 急诊诊断 · 心衰判断 · 用药监测</span>
+        </div>
+        <div class="note-box">
+          <h2 data-i18n="noteTitle">先说清三件事</h2>
+          <p data-i18n="note1">1. 参考范围因实验室和检测方法而略有不同——以你自己化验单上印的范围为准，本页数值是常用的成人参考值。</p>
+          <p data-i18n="note2">2. 血脂的「目标值」因人而异：已经得过心梗、放过支架或有糖尿病的人，医生给的目标通常比一般人更严。</p>
+          <p data-i18n="note3">3. 有些项目是看长期风险（血脂），有些是看当下有没有心肌损伤（肌钙蛋白）——用途完全不同，别混为一谈。</p>
+        </div>
+      </header>
+
+      <section class="checker" aria-labelledby="checker-h">
+        <h2 id="checker-h" class="serif" data-i18n="checkerTitle">输入你的数值，看看落在哪个区间</h2>
+        <p class="sub" data-i18n="checkerSub">选一个项目、填入化验单上的数字，指针会标出它在参考区间中的位置。仅供理解化验单，不能代替医生诊断。</p>
+        <div class="checker-grid">
+          <div class="f-test">
+            <label for="ck-test" data-i18n="ckTest">项目</label>
+            <select id="ck-test"></select>
+          </div>
+          <div>
+            <label for="ck-sex" data-i18n="ckSex">性别（部分项目分男女）</label>
+            <select id="ck-sex">
+              <option value="m" data-i18n="ckMale">男</option>
+              <option value="f" data-i18n="ckFemale">女</option>
+            </select>
+          </div>
+          <div>
+            <label for="ck-val" id="ck-val-label">数值</label>
+            <input id="ck-val" type="number" inputmode="decimal" step="any" min="0" placeholder="—" />
+          </div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar" id="ck-bar"><div class="marker" id="ck-marker"></div></div>
+          <div class="bar-scale"><span id="ck-min"></span><span id="ck-unit"></span><span id="ck-max"></span></div>
+        </div>
+        <div class="verdict" id="ck-verdict"><span class="hint" data-i18n="ckEmpty">在上面输入数值后，这里会显示它所在的区间。</span></div>
+      </section>
+
+      <div class="filters" id="filters">
+        <div class="search"><input type="search" id="q" data-i18n-ph="searchPh" placeholder="搜索项目，如：胆固醇、troponin、BNP…" aria-label="Search" /></div>
+      </div>
+
+      <div id="sections"></div>
+      <p class="no-results" id="no-results" data-i18n="noResults">没有找到匹配的项目，换个关键词试试。</p>
+
+      <footer>
+        <p class="warn" data-i18n="footWarn">本页仅供健康知识参考，不能代替医生的诊断和治疗。</p>
+        <p data-i18n="foot1">出现胸痛、胸闷、呼吸困难、大汗等症状时，不要等化验结果——立即拨打急救电话或前往急诊。肌钙蛋白等急诊项目必须在医院由医生结合心电图和症状判断。</p>
+        <p data-i18n="foot2">范围来源：美国心脏协会（AHA）/ 美国心脏病学会（ACC）指南与常用临床实验室成人参考范围的通行数值；不同实验室、不同检测方法之间会有差异。</p>
+      </footer>
+    </div>
+
+    <script>
+      /* ================= i18n chrome ================= */
+      var I18N = {
+        zh: {
+          brand: "心脏健康 · 化验参考",
+          h1: '心脏病相关<span class="accent">化验项目</span>',
+          lede: "医生评估心脏病时常开的血液化验：每一项测什么、参考范围是多少、偏高或偏低意味着什么。一页看懂你的化验单。",
+          statTests: "个项目", statCats: "大类",
+          statUse: "用于风险评估 · 急诊诊断 · 心衰判断 · 用药监测",
+          noteTitle: "先说清三件事",
+          note1: "1. 参考范围因实验室和检测方法而略有不同——以你自己化验单上印的范围为准，本页数值是常用的成人参考值。",
+          note2: "2. 血脂的「目标值」因人而异：已经得过心梗、放过支架或有糖尿病的人，医生给的目标通常比一般人更严。",
+          note3: "3. 有些项目是看长期风险（血脂），有些是看当下有没有心肌损伤（肌钙蛋白）——用途完全不同，别混为一谈。",
+          checkerTitle: "输入你的数值，看看落在哪个区间",
+          checkerSub: "选一个项目、填入化验单上的数字，指针会标出它在参考区间中的位置。仅供理解化验单，不能代替医生诊断。",
+          ckTest: "项目", ckSex: "性别（部分项目分男女）", ckMale: "男", ckFemale: "女",
+          ckValue: "数值", ckEmpty: "在上面输入数值后，这里会显示它所在的区间。",
+          searchPh: "搜索：胆固醇、BNP、肌钙蛋白…",
+          noResults: "没有找到匹配的项目，换个关键词试试。",
+          all: "全部",
+          itemsUnit: "项",
+          up: "偏高", down: "偏低", noteK: "提示：",
+          verdictIn: "你的数值落在",
+          verdictZone: "区间",
+          footWarn: "本页仅供健康知识参考，不能代替医生的诊断和治疗。",
+          foot1: "出现胸痛、胸闷、呼吸困难、大汗等症状时，不要等化验结果——立即拨打急救电话或前往急诊。肌钙蛋白等急诊项目必须在医院由医生结合心电图和症状判断。",
+          foot2: "范围来源：美国心脏协会（AHA）/ 美国心脏病学会（ACC）指南与常用临床实验室成人参考范围的通行数值；不同实验室、不同检测方法之间会有差异。"
+        },
+        en: {
+          brand: "Heart Health · Lab Reference",
+          h1: 'Lab Tests for <span class="accent">Heart Disease</span>',
+          lede: "The blood tests doctors commonly use around heart disease: what each one measures, its reference range, and what a high or low result means — your lab report, explained on one page.",
+          statTests: "tests", statCats: "categories",
+          statUse: "Risk assessment · ER diagnosis · Heart failure · Medication monitoring",
+          noteTitle: "Three things to know first",
+          note1: "1. Reference ranges vary slightly by lab and assay — the range printed on your own report is the one that counts. Values here are commonly used adult references.",
+          note2: "2. Lipid targets are personal: after a heart attack, a stent, or with diabetes, your doctor's target is usually stricter than the general range.",
+          note3: "3. Some tests gauge long-term risk (lipids); others detect heart-muscle injury happening right now (troponin). They answer different questions — don't mix them up.",
+          checkerTitle: "Enter your value and see where it falls",
+          checkerSub: "Pick a test, type the number from your report, and the marker shows where it sits. For understanding your report only — not a diagnosis.",
+          ckTest: "Test", ckSex: "Sex (some ranges differ)", ckMale: "Male", ckFemale: "Female",
+          ckValue: "Value", ckEmpty: "Enter a value above and this will show which zone it falls in.",
+          searchPh: "Search: cholesterol, BNP, troponin…",
+          noResults: "No matching tests — try another keyword.",
+          all: "All",
+          itemsUnit: "tests",
+          up: "High", down: "Low", noteK: "Note: ",
+          verdictIn: "Your value falls in the",
+          verdictZone: "zone",
+          footWarn: "For health education only — not a substitute for a doctor's diagnosis or treatment.",
+          foot1: "With chest pain or pressure, shortness of breath, or heavy sweating, don't wait for lab results — call emergency services or go to the ER. Tests like troponin must be interpreted in hospital together with an ECG and your symptoms.",
+          foot2: "Ranges follow AHA / ACC guidance and commonly used adult clinical-laboratory reference values; individual labs and assays differ."
+        }
+      };
+
+      /* ================= categories ================= */
+      var CATS = [
+        { id: "lipids",
+          zh: "血脂与胆固醇", en: "Lipids & Cholesterol",
+          subZh: "长期风险——血管里慢慢堆积的「垃圾」", subEn: "Long-term risk — what slowly builds up in arteries" },
+        { id: "risk",
+          zh: "炎症与代谢风险", en: "Inflammation & Metabolic Risk",
+          subZh: "炎症、血糖等推高心脏风险的因素", subEn: "Inflammation, blood sugar and other risk drivers" },
+        { id: "damage",
+          zh: "心肌损伤与心脏负荷", en: "Heart Injury & Strain",
+          subZh: "症状出现时用——当下有没有心肌受伤或心衰", subEn: "Used when symptoms strike — injury or heart failure, right now" },
+        { id: "support",
+          zh: "影响心脏的支持性检查", en: "Supporting Labs That Affect the Heart",
+          subZh: "电解质、肾功能、甲状腺、血红蛋白", subEn: "Electrolytes, kidney, thyroid and blood counts" }
+      ];
+
+      /* ================= test catalog ================= */
+      /* ranges: cls = ok | mid | bad | lo | info ; t = label, v = value text */
+      var TESTS = [
+        /* ---------- lipids ---------- */
+        { id:"tc", cat:"lipids", abbr:"TC", zh:"总胆固醇", en:"Total Cholesterol", unit:"mg/dL",
+          whatZh:"血液中所有胆固醇的总和，是血脂筛查的入门项目，通常和下面几项一起看。",
+          whatEn:"The sum of all cholesterol in your blood — the entry point of a lipid panel, always read together with the fractions below.",
+          ranges:[
+            {cls:"ok", tZh:"理想", tEn:"Desirable", v:"< 200"},
+            {cls:"mid", tZh:"临界高", tEn:"Borderline high", v:"200 – 239"},
+            {cls:"bad", tZh:"高", tEn:"High", v:"≥ 240"}],
+          highZh:"动脉粥样硬化风险升高，但单看总数不够——关键看 LDL 和 HDL 的构成。",
+          highEn:"Higher atherosclerosis risk, but the total alone doesn't tell the story — the LDL/HDL split matters more.",
+          lowZh:"一般不构成问题；明显偏低可见于甲亢、营养不良或肝病。",
+          lowEn:"Usually not a concern; very low values can appear with hyperthyroidism, malnutrition or liver disease." },
+        { id:"ldl", cat:"lipids", abbr:"LDL-C", zh:"低密度脂蛋白胆固醇（坏胆固醇）", en:"LDL Cholesterol — the “Bad” Cholesterol", unit:"mg/dL",
+          whatZh:"把胆固醇运进血管壁、形成斑块的主要元凶，是降脂治疗的首要靶点。",
+          whatEn:"The main particle that carries cholesterol into artery walls and builds plaque — the primary target of cholesterol treatment.",
+          ranges:[
+            {cls:"ok", tZh:"理想", tEn:"Optimal", v:"< 100"},
+            {cls:"mid", tZh:"接近理想", tEn:"Near optimal", v:"100 – 129"},
+            {cls:"mid", tZh:"临界高", tEn:"Borderline high", v:"130 – 159"},
+            {cls:"bad", tZh:"高", tEn:"High", v:"160 – 189"},
+            {cls:"bad", tZh:"很高", tEn:"Very high", v:"≥ 190"}],
+          highZh:"心梗和中风风险随之上升。已确诊冠心病、放过支架或糖尿病者，医生常把目标定在 < 70，甚至 < 55。",
+          highEn:"Risk of heart attack and stroke climbs with it. With known coronary disease, a stent, or diabetes, doctors often target < 70 — sometimes < 55.",
+          lowZh:"越低通常越好，没有公认的「太低有害」界限。",
+          lowEn:"Lower is generally better; there is no agreed level that is harmfully low.",
+          noteZh:"化验单上的 LDL 多为公式推算值（Friedewald 公式），甘油三酯很高时可能不准，可要求直接测定。",
+          noteEn:"Report LDL is usually calculated (Friedewald formula) and can be inaccurate when triglycerides are very high — a direct measurement can be requested." },
+        { id:"hdl", cat:"lipids", abbr:"HDL-C", zh:"高密度脂蛋白胆固醇（好胆固醇）", en:"HDL Cholesterol — the “Good” Cholesterol", unit:"mg/dL",
+          whatZh:"把血管壁的胆固醇运回肝脏处理，像「清道夫」，越高越有保护作用。",
+          whatEn:"Carries cholesterol away from artery walls back to the liver — the “clean-up crew.” Higher is protective.",
+          ranges:[
+            {cls:"bad", tZh:"低（男）", tEn:"Low (men)", v:"< 40"},
+            {cls:"bad", tZh:"低（女）", tEn:"Low (women)", v:"< 50"},
+            {cls:"ok", tZh:"有保护作用", tEn:"Protective", v:"≥ 60"}],
+          highZh:"好事——≥ 60 被视为一个「负危险因素」，能部分抵消其他风险。",
+          highEn:"Good news — ≥ 60 counts as a “negative risk factor” that offsets some other risks.",
+          lowZh:"独立的心脏病危险因素。吸烟、缺乏运动、肥胖都会把它拉低；运动是最有效的提升办法之一。",
+          lowEn:"An independent risk factor for heart disease. Smoking, inactivity and obesity drag it down; exercise is one of the best ways to raise it." },
+        { id:"tg", cat:"lipids", abbr:"TG", zh:"甘油三酯", en:"Triglycerides", unit:"mg/dL",
+          whatZh:"血液中的另一种脂肪，主要来自多余的热量、糖和酒精，与饮食关系最密切。",
+          whatEn:"Another blood fat, driven mainly by excess calories, sugar and alcohol — the lipid most sensitive to diet.",
+          ranges:[
+            {cls:"ok", tZh:"正常", tEn:"Normal", v:"< 150"},
+            {cls:"mid", tZh:"临界高", tEn:"Borderline high", v:"150 – 199"},
+            {cls:"bad", tZh:"高", tEn:"High", v:"200 – 499"},
+            {cls:"bad", tZh:"很高", tEn:"Very high", v:"≥ 500"}],
+          highZh:"升高心血管风险；≥ 500 时还要警惕急性胰腺炎。常见原因：糖尿病控制不佳、饮酒、肥胖、甲减。",
+          highEn:"Raises cardiovascular risk; at ≥ 500 it also threatens acute pancreatitis. Common causes: poorly controlled diabetes, alcohol, obesity, hypothyroidism.",
+          lowZh:"一般无临床意义。",
+          lowEn:"Generally not clinically meaningful.",
+          noteZh:"甘油三酯受上一餐影响很大，抽血前需空腹 9–12 小时。",
+          noteEn:"Triglycerides swing with your last meal — fast 9–12 hours before the draw." },
+        { id:"nonhdl", cat:"lipids", abbr:"Non-HDL", zh:"非高密度脂蛋白胆固醇", en:"Non-HDL Cholesterol", unit:"mg/dL",
+          whatZh:"总胆固醇减去 HDL，囊括了所有「坏」颗粒的总量，比单看 LDL 更全面。",
+          whatEn:"Total cholesterol minus HDL — captures all the “bad” particles together, a fuller picture than LDL alone.",
+          ranges:[
+            {cls:"ok", tZh:"理想", tEn:"Desirable", v:"< 130"},
+            {cls:"mid", tZh:"临界高", tEn:"Borderline high", v:"130 – 159"},
+            {cls:"bad", tZh:"高", tEn:"High", v:"≥ 160"}],
+          highZh:"致动脉粥样硬化的颗粒总量偏高，是降脂治疗的次要目标（通常比 LDL 目标高 30）。",
+          highEn:"The total load of artery-clogging particles is high; it's the secondary treatment target (usually the LDL goal + 30).",
+          lowZh:"越低越好，无特别意义。",
+          lowEn:"Lower is better; no special significance." },
+        { id:"apob", cat:"lipids", abbr:"ApoB", zh:"载脂蛋白 B", en:"Apolipoprotein B (ApoB)", unit:"mg/dL",
+          whatZh:"每个「坏」颗粒上恰好有一个 ApoB——它数的其实是颗粒的个数，比胆固醇含量更能反映风险。",
+          whatEn:"Each “bad” particle carries exactly one ApoB — so it counts particle number, which tracks risk better than cholesterol content alone.",
+          ranges:[
+            {cls:"ok", tZh:"理想", tEn:"Desirable", v:"< 90"},
+            {cls:"mid", tZh:"临界", tEn:"Borderline", v:"90 – 109"},
+            {cls:"bad", tZh:"高", tEn:"High", v:"≥ 110"}],
+          highZh:"颗粒数过多。当 LDL 看着正常但 ApoB 高时（常见于糖尿病、代谢综合征），风险仍被低估。",
+          highEn:"Too many particles. When LDL looks fine but ApoB is high (common in diabetes and metabolic syndrome), risk is being underestimated.",
+          lowZh:"越低越好。",
+          lowEn:"Lower is better.",
+          noteZh:"高危人群的治疗目标常定在 < 80，甚至 < 65。",
+          noteEn:"Treatment goals in high-risk patients are often < 80, or even < 65." },
+        { id:"lpa", cat:"lipids", abbr:"Lp(a)", zh:"脂蛋白(a)", en:"Lipoprotein(a)", unit:"mg/dL",
+          whatZh:"一种由基因决定的「坏」颗粒，饮食和运动几乎改变不了它，吃他汀也降不下来。",
+          whatEn:"A genetically determined “bad” particle — diet and exercise barely move it, and statins don't lower it.",
+          ranges:[
+            {cls:"ok", tZh:"正常", tEn:"Normal", v:"< 30"},
+            {cls:"mid", tZh:"临界", tEn:"Borderline", v:"30 – 49"},
+            {cls:"bad", tZh:"升高", tEn:"Elevated", v:"≥ 50"}],
+          highZh:"独立危险因素，会增加心梗、中风和主动脉瓣狭窄风险。处理办法是把 LDL 等其他风险压得更低。",
+          highEn:"An independent risk factor for heart attack, stroke and aortic valve stenosis. The strategy is to push LDL and other risks lower to compensate.",
+          lowZh:"越低越好。",
+          lowEn:"Lower is better.",
+          noteZh:"一生测一次通常就够了——数值主要由遗传决定，变化不大。有早发心脏病家族史的人尤其值得测。",
+          noteEn:"Usually measured once in a lifetime — levels are set by genetics and change little. Especially worth testing with a family history of early heart disease." },
+
+        /* ---------- risk ---------- */
+        { id:"hscrp", cat:"risk", abbr:"hs-CRP", zh:"超敏 C 反应蛋白", en:"High-Sensitivity CRP", unit:"mg/L",
+          whatZh:"反映体内低度炎症的指标。血管壁的慢性炎症正是斑块形成和破裂的推手。",
+          whatEn:"A marker of low-grade inflammation — and chronic inflammation in artery walls is exactly what builds and ruptures plaque.",
+          ranges:[
+            {cls:"ok", tZh:"低风险", tEn:"Low risk", v:"< 1.0"},
+            {cls:"mid", tZh:"平均风险", tEn:"Average risk", v:"1.0 – 3.0"},
+            {cls:"bad", tZh:"高风险", tEn:"High risk", v:"> 3.0"}],
+          highZh:"心血管风险升高。若 > 10，多半是感染或外伤等急性炎症，应等康复后复查再判断心脏风险。",
+          highEn:"Higher cardiovascular risk. Above 10 usually means an acute cause like infection or injury — recheck after recovery before judging heart risk.",
+          lowZh:"越低越好。",
+          lowEn:"Lower is better." },
+        { id:"hcy", cat:"risk", abbr:"Hcy", zh:"同型半胱氨酸", en:"Homocysteine", unit:"µmol/L",
+          whatZh:"一种氨基酸代谢产物，升高会损伤血管内皮。常与叶酸、维生素 B12 缺乏有关。",
+          whatEn:"An amino-acid by-product that injures the vessel lining when elevated — often linked to low folate or vitamin B12.",
+          ranges:[
+            {cls:"ok", tZh:"正常", tEn:"Normal", v:"< 15"},
+            {cls:"mid", tZh:"轻度升高", tEn:"Mildly elevated", v:"15 – 30"},
+            {cls:"bad", tZh:"明显升高", tEn:"Markedly elevated", v:"> 30"}],
+          highZh:"与心脑血管事件风险相关。先查叶酸、B12 和肾功能，补充维生素通常能降下来。",
+          highEn:"Associated with cardiovascular and stroke risk. Check folate, B12 and kidney function first — vitamin supplements usually bring it down.",
+          lowZh:"无临床意义。",
+          lowEn:"Not clinically meaningful." },
+        { id:"a1c", cat:"risk", abbr:"HbA1c", zh:"糖化血红蛋白", en:"Hemoglobin A1c", unit:"%",
+          whatZh:"反映过去 2–3 个月平均血糖的「长期账本」。糖尿病是冠心病最强的危险因素之一。",
+          whatEn:"Your average blood sugar over the past 2–3 months. Diabetes is one of the strongest risk factors for coronary disease.",
+          ranges:[
+            {cls:"ok", tZh:"正常", tEn:"Normal", v:"< 5.7"},
+            {cls:"mid", tZh:"糖尿病前期", tEn:"Prediabetes", v:"5.7 – 6.4"},
+            {cls:"bad", tZh:"糖尿病", tEn:"Diabetes", v:"≥ 6.5"}],
+          highZh:"达到糖尿病范围意味着心脏风险大幅上升，需要同时管血糖和血脂、血压。",
+          highEn:"In the diabetes range, heart risk rises sharply — blood sugar, lipids and blood pressure all need managing together.",
+          lowZh:"没有糖尿病的人偏低一般无碍；用降糖药者过低要警惕低血糖。",
+          lowEn:"Low values are fine without diabetes; in people on glucose-lowering drugs, too low warns of hypoglycemia." },
+        { id:"fbg", cat:"risk", abbr:"FBG", zh:"空腹血糖", en:"Fasting Blood Glucose", unit:"mg/dL",
+          whatZh:"空腹 8 小时后的血糖，是糖尿病筛查和日常监测的基本项目。",
+          whatEn:"Blood sugar after an 8-hour fast — the basic screen for diabetes and a day-to-day monitoring staple.",
+          ranges:[
+            {cls:"ok", tZh:"正常", tEn:"Normal", v:"70 – 99"},
+            {cls:"mid", tZh:"糖尿病前期", tEn:"Prediabetes", v:"100 – 125"},
+            {cls:"bad", tZh:"糖尿病", tEn:"Diabetes", v:"≥ 126"}],
+          highZh:"两次达到 ≥ 126 即可诊断糖尿病。长期高血糖会加速血管损伤。",
+          highEn:"Two results ≥ 126 confirm diabetes. Chronically high sugar accelerates vessel damage.",
+          lowZh:"< 70 为低血糖，可引起心慌、手抖——症状和心律失常很像，需要鉴别。",
+          lowEn:"Below 70 is hypoglycemia, causing palpitations and tremor — easy to confuse with an arrhythmia, so it must be ruled out." },
+
+        /* ---------- damage ---------- */
+        { id:"tnt", cat:"damage", abbr:"hs-cTn", zh:"高敏肌钙蛋白（T 或 I）", en:"High-Sensitivity Troponin (T or I)", unit:"ng/L",
+          whatZh:"心肌细胞特有的蛋白。心肌受伤坏死时它会漏进血液——这是急诊判断心梗的核心化验。",
+          whatEn:"A protein found only in heart-muscle cells. When heart muscle is injured or dies, it leaks into the blood — the core ER test for heart attack.",
+          ranges:[
+            {cls:"ok", tZh:"正常（以 hs-cTnT 为例）", tEn:"Normal (hs-cTnT example)", v:"< 14"},
+            {cls:"bad", tZh:"升高", tEn:"Elevated", v:"≥ 14，需结合动态变化"}],
+          highZh:"说明心肌有损伤，但不等于一定是心梗——心衰、心肌炎、肺栓塞、肾衰竭等也可升高。医生看的是「变化趋势 + 心电图 + 症状」三件套。",
+          highEn:"Means heart-muscle injury — but not always a heart attack: heart failure, myocarditis, pulmonary embolism and kidney failure can raise it too. Doctors judge the trend + ECG + symptoms together.",
+          lowZh:"测不到或很低，基本可排除急性心肌损伤。",
+          lowEn:"Undetectable or very low levels largely rule out acute heart-muscle injury.",
+          noteZh:"不同品牌试剂（T 与 I、不同厂家）的切点完全不同，绝对不能跨医院比数字；同一次就诊要看同一家医院的动态复查。",
+          noteEn:"Cutoffs differ completely between assays (T vs I, and by manufacturer) — never compare numbers across hospitals; what matters is the repeat trend at the same hospital." },
+        { id:"bnp", cat:"damage", abbr:"BNP", zh:"脑钠肽（B 型利钠肽）", en:"BNP — B-type Natriuretic Peptide", unit:"pg/mL",
+          whatZh:"心室被撑大、压力过高时释放的激素。急诊用来判断气短到底是心衰还是肺的问题。",
+          whatEn:"A hormone released when the ventricles are stretched and overloaded — used in the ER to tell whether breathlessness is heart failure or a lung problem.",
+          ranges:[
+            {cls:"ok", tZh:"心衰可能性低", tEn:"Heart failure unlikely", v:"< 100"},
+            {cls:"mid", tZh:"灰区，需结合临床", tEn:"Grey zone — judge clinically", v:"100 – 400"},
+            {cls:"bad", tZh:"心衰可能性大", tEn:"Heart failure likely", v:"> 400"}],
+          highZh:"数值越高，心衰的可能性和严重程度越大；也可用于监测心衰治疗效果。",
+          highEn:"The higher the value, the more likely — and more severe — the heart failure. Also used to track treatment response.",
+          lowZh:"< 100 基本可排除急性心衰这个病因。",
+          lowEn:"Below 100 makes acute heart failure an unlikely cause.",
+          noteZh:"肥胖会让 BNP 偏低，肾功能不全、房颤会让它偏高——要结合情况看。",
+          noteEn:"Obesity lowers BNP; kidney failure and atrial fibrillation raise it — context matters." },
+        { id:"ntbnp", cat:"damage", abbr:"NT-proBNP", zh:"N 末端脑钠肽前体", en:"NT-proBNP", unit:"pg/mL",
+          whatZh:"与 BNP 同源、更稳定的片段，作用相同：评估心衰。它的切点随年龄明显上升。",
+          whatEn:"A more stable fragment from the same precursor as BNP, with the same job — assessing heart failure. Its cutoffs rise clearly with age.",
+          ranges:[
+            {cls:"ok", tZh:"排除慢性心衰", tEn:"Rules out chronic HF", v:"< 125"},
+            {cls:"ok", tZh:"排除急性心衰", tEn:"Rules out acute HF", v:"< 300"},
+            {cls:"bad", tZh:"急性心衰切点（按年龄）", tEn:"Acute HF cutoffs (by age)", v:"<50岁 >450 · 50–75岁 >900 · >75岁 >1800"}],
+          highZh:"超过对应年龄的切点，急性心衰可能性大。肾功能越差，数值越高。",
+          highEn:"Above the age-matched cutoff, acute heart failure is likely. Worse kidney function pushes values higher.",
+          lowZh:"低于排除切点，心衰基本不是当前症状的原因。",
+          lowEn:"Below the rule-out cutoff, heart failure is essentially not the cause of current symptoms." },
+
+        /* ---------- support ---------- */
+        { id:"k", cat:"support", abbr:"K⁺", zh:"钾", en:"Potassium", unit:"mmol/L",
+          whatZh:"维持心肌电稳定的关键电解质。太高太低都可能引发危险的心律失常，服用利尿剂者必查。",
+          whatEn:"The key electrolyte for the heart's electrical stability. Too high or too low can trigger dangerous arrhythmias — a must-check for anyone on diuretics.",
+          ranges:[
+            {cls:"ok", tZh:"正常", tEn:"Normal", v:"3.5 – 5.0"},
+            {cls:"mid", tZh:"轻度异常", tEn:"Mildly abnormal", v:"3.0 – 3.4 或 5.1 – 5.5"},
+            {cls:"bad", tZh:"危险", tEn:"Dangerous", v:"< 3.0 或 > 5.5"}],
+          highZh:"可致心脏停搏。常见于肾衰竭、服用保钾利尿剂或 ACEI/ARB 类药物。",
+          highEn:"Can cause cardiac arrest. Common with kidney failure, potassium-sparing diuretics, or ACE inhibitors / ARBs.",
+          lowZh:"可致心律失常、肌无力。常见于利尿剂、呕吐腹泻。心脏病患者常被要求维持在 4.0 以上。",
+          lowEn:"Can cause arrhythmias and weakness. Common with diuretics, vomiting or diarrhea. Heart patients are often kept above 4.0." },
+        { id:"mg", cat:"support", abbr:"Mg²⁺", zh:"镁", en:"Magnesium", unit:"mg/dL",
+          whatZh:"参与心肌电活动和血管舒张，常与钾一起异常——钾难补时往往先缺镁。",
+          whatEn:"Involved in the heart's electrical activity and vessel relaxation. Often abnormal alongside potassium — hard-to-correct low potassium usually means low magnesium first.",
+          ranges:[
+            {cls:"ok", tZh:"正常", tEn:"Normal", v:"1.7 – 2.2"},
+            {cls:"bad", tZh:"偏低", tEn:"Low", v:"< 1.7"},
+            {cls:"bad", tZh:"偏高", tEn:"High", v:"> 2.2"}],
+          highZh:"多见于肾衰竭或过量服用含镁制剂，可致心跳过慢、低血压。",
+          highEn:"Mostly seen with kidney failure or excess magnesium supplements; can cause slow heart rate and low blood pressure.",
+          lowZh:"可诱发心律失常（包括尖端扭转型室速）。常见于利尿剂使用、饮酒、腹泻。",
+          lowEn:"Can provoke arrhythmias, including torsades de pointes. Common with diuretics, alcohol use and diarrhea." },
+        { id:"na", cat:"support", abbr:"Na⁺", zh:"钠", en:"Sodium", unit:"mmol/L",
+          whatZh:"决定体内水分平衡的电解质。心衰患者和服用利尿剂者容易出现低钠。",
+          whatEn:"The electrolyte that governs the body's water balance. Heart-failure patients and diuretic users often run low.",
+          ranges:[
+            {cls:"ok", tZh:"正常", tEn:"Normal", v:"135 – 145"},
+            {cls:"mid", tZh:"轻度低钠", tEn:"Mild hyponatremia", v:"130 – 134"},
+            {cls:"bad", tZh:"明显异常", tEn:"Markedly abnormal", v:"< 130 或 > 150"}],
+          highZh:"多为脱水所致，与日常吃盐多少关系不大。",
+          highEn:"Usually reflects water loss (dehydration), not how much salt you eat.",
+          lowZh:"心衰患者常见，低钠本身提示预后较差；也可由利尿剂引起。",
+          lowEn:"Common in heart failure, where it signals a worse prognosis; diuretics are another frequent cause." },
+        { id:"cr", cat:"support", abbr:"Cr", zh:"肌酐", en:"Creatinine", unit:"mg/dL",
+          whatZh:"肾功能的常用指标。心和肾互相影响——「心肾综合征」说的就是这层关系，很多心脏药物也经肾排泄。",
+          whatEn:"The everyday marker of kidney function. Heart and kidneys affect each other — the “cardiorenal syndrome” — and many heart drugs are cleared by the kidneys.",
+          ranges:[
+            {cls:"ok", tZh:"男", tEn:"Men", v:"0.7 – 1.3"},
+            {cls:"ok", tZh:"女", tEn:"Women", v:"0.6 – 1.1"}],
+          highZh:"肾功能下降。会影响造影剂检查和多种心脏药物的剂量选择。",
+          highEn:"Kidney function is reduced — this affects contrast studies and the dosing of many heart medications.",
+          lowZh:"肌肉量少（如高龄、消瘦）时偏低，一般无大碍，反而可能掩盖肾功能问题。",
+          lowEn:"Low values reflect low muscle mass (frail or elderly patients) — usually harmless, but can mask kidney problems." },
+        { id:"egfr", cat:"support", abbr:"eGFR", zh:"估算肾小球滤过率", en:"eGFR — Estimated Glomerular Filtration Rate", unit:"mL/min/1.73m²",
+          whatZh:"由肌酐换算出的肾功能百分比，比肌酐更直观，是判断肾功能分期的标准指标。",
+          whatEn:"Kidney function expressed as a percentage, calculated from creatinine — the standard staging measure, more intuitive than creatinine alone.",
+          ranges:[
+            {cls:"ok", tZh:"正常", tEn:"Normal", v:"≥ 90"},
+            {cls:"mid", tZh:"轻度下降", tEn:"Mildly decreased", v:"60 – 89"},
+            {cls:"bad", tZh:"中度及以上下降", tEn:"Moderately decreased or worse", v:"< 60"},
+            {cls:"bad", tZh:"肾衰竭", tEn:"Kidney failure", v:"< 15"}],
+          highZh:"数值高即功能好，一般无上限问题（孕期可生理性偏高）。",
+          highEn:"Higher means better function — no meaningful upper concern (it rises physiologically in pregnancy).",
+          lowZh:"< 60 持续 3 个月以上即为慢性肾病；肾功能越差，心血管风险越高。",
+          lowEn:"Below 60 for over 3 months defines chronic kidney disease; the worse the kidneys, the higher the cardiovascular risk." },
+        { id:"tsh", cat:"support", abbr:"TSH", zh:"促甲状腺激素", en:"TSH — Thyroid Stimulating Hormone", unit:"mIU/L",
+          whatZh:"甲状腺的「总开关」。甲状腺出问题时，心脏往往最先有感觉——心慌、房颤、心跳过慢都可能是它。",
+          whatEn:"The master switch of the thyroid. When the thyroid misbehaves the heart often feels it first — palpitations, atrial fibrillation, or a slow pulse.",
+          ranges:[
+            {cls:"ok", tZh:"正常", tEn:"Normal", v:"0.4 – 4.5"},
+            {cls:"bad", tZh:"偏高（甲减方向）", tEn:"High (hypothyroid direction)", v:"> 4.5"},
+            {cls:"bad", tZh:"偏低（甲亢方向）", tEn:"Low (hyperthyroid direction)", v:"< 0.4"}],
+          highZh:"提示甲状腺功能减退：可致心跳慢、血脂升高、乏力。",
+          highEn:"Points to an underactive thyroid — slow pulse, higher cholesterol, fatigue.",
+          lowZh:"提示甲状腺功能亢进：心慌、手抖、房颤的常见元凶，新发房颤必查此项。",
+          lowEn:"Points to an overactive thyroid — a classic culprit behind palpitations, tremor and new atrial fibrillation; always checked in new AFib.",
+          noteZh:"服用胺碘酮（一种常用抗心律失常药）的人必须定期复查 TSH。",
+          noteEn:"Anyone taking amiodarone (a common rhythm drug) needs regular TSH checks." },
+        { id:"hb", cat:"support", abbr:"Hb", zh:"血红蛋白", en:"Hemoglobin", unit:"g/dL",
+          whatZh:"红细胞里负责运氧的蛋白。贫血时心脏被迫加快加倍工作，长期会把心脏累坏。",
+          whatEn:"The oxygen-carrying protein in red blood cells. With anemia the heart must pump faster and harder — over time that strain damages it.",
+          ranges:[
+            {cls:"ok", tZh:"男", tEn:"Men", v:"13.5 – 17.5"},
+            {cls:"ok", tZh:"女", tEn:"Women", v:"12.0 – 15.5"},
+            {cls:"bad", tZh:"贫血", tEn:"Anemia", v:"低于上述下限"}],
+          highZh:"可见于脱水、慢性缺氧（如肺病、长期高原生活），过高会增加血液黏稠度。",
+          highEn:"Seen with dehydration or chronic low oxygen (lung disease, living at altitude); very high levels thicken the blood.",
+          lowZh:"贫血会引起心慌、气短、乏力，加重心衰。心脏病患者出现不明原因贫血要查消化道出血等原因。",
+          lowEn:"Anemia causes palpitations, breathlessness and fatigue, and worsens heart failure. Unexplained anemia in a heart patient warrants a search for causes such as GI bleeding." }
+      ];
+</script>
+    <script>
+      /* ================= checker config ================= */
+      /* zones: ascending thresholds; last zone runs to max. cls: ok|mid|bad|lo */
+      function Z(to, cls, zh, en) { return { to: to, cls: cls, zh: zh, en: en }; }
+      var CK = {
+        tc:    { min: 0, max: 320, zones: function() { return [Z(200,"ok","理想","Desirable"), Z(240,"mid","临界高","Borderline high"), Z(1/0,"bad","高","High")]; } },
+        ldl:   { min: 0, max: 250, zones: function() { return [Z(100,"ok","理想","Optimal"), Z(130,"mid","接近理想","Near optimal"), Z(160,"mid","临界高","Borderline high"), Z(190,"bad","高","High"), Z(1/0,"bad","很高","Very high")]; } },
+        hdl:   { min: 0, max: 100, zones: function(s) { return s === "f"
+                    ? [Z(50,"bad","低","Low"), Z(60,"mid","一般","Average"), Z(1/0,"ok","有保护作用","Protective")]
+                    : [Z(40,"bad","低","Low"), Z(60,"mid","一般","Average"), Z(1/0,"ok","有保护作用","Protective")]; } },
+        tg:    { min: 0, max: 600, zones: function() { return [Z(150,"ok","正常","Normal"), Z(200,"mid","临界高","Borderline high"), Z(500,"bad","高","High"), Z(1/0,"bad","很高（警惕胰腺炎）","Very high — pancreatitis risk")]; } },
+        nonhdl:{ min: 0, max: 260, zones: function() { return [Z(130,"ok","理想","Desirable"), Z(160,"mid","临界高","Borderline high"), Z(1/0,"bad","高","High")]; } },
+        apob:  { min: 0, max: 200, zones: function() { return [Z(90,"ok","理想","Desirable"), Z(110,"mid","临界","Borderline"), Z(1/0,"bad","高","High")]; } },
+        lpa:   { min: 0, max: 120, zones: function() { return [Z(30,"ok","正常","Normal"), Z(50,"mid","临界","Borderline"), Z(1/0,"bad","升高","Elevated")]; } },
+        hscrp: { min: 0, max: 10, zones: function() { return [Z(1,"ok","低风险","Low risk"), Z(3,"mid","平均风险","Average risk"), Z(1/0,"bad","高风险","High risk")]; } },
+        hcy:   { min: 0, max: 50, zones: function() { return [Z(15,"ok","正常","Normal"), Z(30,"mid","轻度升高","Mildly elevated"), Z(1/0,"bad","明显升高","Markedly elevated")]; } },
+        a1c:   { min: 4, max: 11, zones: function() { return [Z(5.7,"ok","正常","Normal"), Z(6.5,"mid","糖尿病前期","Prediabetes"), Z(1/0,"bad","糖尿病范围","Diabetes range")]; } },
+        fbg:   { min: 40, max: 200, zones: function() { return [Z(70,"lo","低血糖","Low blood sugar"), Z(100,"ok","正常","Normal"), Z(126,"mid","糖尿病前期","Prediabetes"), Z(1/0,"bad","糖尿病范围","Diabetes range")]; } },
+        bnp:   { min: 0, max: 1000, zones: function() { return [Z(100,"ok","心衰可能性低","Heart failure unlikely"), Z(400,"mid","灰区","Grey zone"), Z(1/0,"bad","心衰可能性大","Heart failure likely")]; } },
+        ntbnp: { min: 0, max: 3000, zones: function() { return [Z(300,"ok","可排除急性心衰","Acute HF unlikely"), Z(900,"mid","灰区（与年龄相关）","Grey zone — age-dependent"), Z(1/0,"bad","心衰可能性大","Heart failure likely")]; } },
+        k:     { min: 2.5, max: 6.5, zones: function() { return [Z(3.0,"bad","危险偏低","Dangerously low"), Z(3.5,"lo","偏低","Low"), Z(5.0,"ok","正常","Normal"), Z(5.5,"mid","偏高","High"), Z(1/0,"bad","危险偏高","Dangerously high")]; } },
+        mg:    { min: 0.8, max: 3.2, zones: function() { return [Z(1.7,"lo","偏低","Low"), Z(2.2,"ok","正常","Normal"), Z(1/0,"bad","偏高","High")]; } },
+        na:    { min: 120, max: 160, zones: function() { return [Z(130,"bad","明显偏低","Markedly low"), Z(135,"lo","偏低","Low"), Z(145,"ok","正常","Normal"), Z(150,"mid","偏高","High"), Z(1/0,"bad","明显偏高","Markedly high")]; } },
+        cr:    { min: 0.2, max: 3, zones: function(s) { return s === "f"
+                    ? [Z(0.6,"lo","偏低","Low"), Z(1.1,"ok","正常","Normal"), Z(1/0,"bad","偏高（肾功能下降）","High — reduced kidney function")]
+                    : [Z(0.7,"lo","偏低","Low"), Z(1.3,"ok","正常","Normal"), Z(1/0,"bad","偏高（肾功能下降）","High — reduced kidney function")]; } },
+        egfr:  { min: 0, max: 130, zones: function() { return [Z(15,"bad","肾衰竭","Kidney failure"), Z(45,"bad","中重度下降","Moderately–severely decreased"), Z(60,"mid","中度下降","Moderately decreased"), Z(90,"mid","轻度下降","Mildly decreased"), Z(1/0,"ok","正常","Normal")]; } },
+        tsh:   { min: 0, max: 10, zones: function() { return [Z(0.4,"lo","偏低（甲亢方向）","Low — hyperthyroid direction"), Z(4.5,"ok","正常","Normal"), Z(1/0,"bad","偏高（甲减方向）","High — hypothyroid direction")]; } },
+        hb:    { min: 8, max: 20, zones: function(s) { return s === "f"
+                    ? [Z(12.0,"lo","贫血","Anemia"), Z(15.5,"ok","正常","Normal"), Z(1/0,"bad","偏高","High")]
+                    : [Z(13.5,"lo","贫血","Anemia"), Z(17.5,"ok","正常","Normal"), Z(1/0,"bad","偏高","High")]; } }
+      };
+
+      /* ================= state & helpers ================= */
+      var lang = "zh";
+      var activeCat = "all";
+      var byId = {};
+      TESTS.forEach(function(t) { byId[t.id] = t; });
+      function T(zh, en) { return lang === "zh" ? zh : en; }
+      function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+      /* ================= render cards ================= */
+      var sectionsEl = document.getElementById("sections");
+      function renderCards() {
+        var html = "";
+        CATS.forEach(function(c) {
+          var list = TESTS.filter(function(t) { return t.cat === c.id; });
+          html += '<section class="cat" data-cat="' + c.id + '">';
+          html += '<div class="cat-head"><h2 class="serif">' + esc(T(c.zh, c.en)) + '</h2>' +
+                  '<span class="cat-sub">' + esc(T(c.subZh, c.subEn)) + '</span>' +
+                  '<span class="count">' + list.length + ' ' + I18N[lang].itemsUnit + '</span></div>';
+          html += '<div class="cards">';
+          list.forEach(function(t) {
+            html += '<article class="card" data-id="' + t.id + '" data-search="' +
+                    esc((t.zh + " " + t.en + " " + t.abbr).toLowerCase()) + '">';
+            html += '<div class="name-row"><span class="abbr">' + esc(t.abbr) + '</span>' +
+                    '<div><h3>' + esc(T(t.zh, t.en)) + '</h3>' +
+                    '<div class="en-name">' + esc(lang === "zh" ? t.en : t.zh) + '</div></div></div>';
+            html += '<p class="what">' + esc(T(t.whatZh, t.whatEn)) + '</p>';
+            html += '<ul class="ranges">';
+            t.ranges.forEach(function(r) {
+              html += '<li><span class="tag ' + r.cls + '">' + esc(T(r.tZh, r.tEn)) + '</span>' +
+                      '<span class="val">' + esc(r.v) + ' <span class="unit">' + esc(t.unit) + '</span></span></li>';
+            });
+            html += '</ul>';
+            html += '<div class="interp">' +
+                    '<p><span class="k up">▲ ' + I18N[lang].up + '：</span>' + esc(T(t.highZh, t.highEn)) + '</p>' +
+                    '<p><span class="k down">▼ ' + I18N[lang].down + '：</span>' + esc(T(t.lowZh, t.lowEn)) + '</p></div>';
+            if (t.noteZh) html += '<p class="note"><b>' + I18N[lang].noteK + '</b>' + esc(T(t.noteZh, t.noteEn)) + '</p>';
+            html += '</article>';
+          });
+          html += '</div></section>';
+        });
+        sectionsEl.innerHTML = html;
+        applyFilter();
+      }
+
+      /* ================= filter chips + search ================= */
+      var filtersEl = document.getElementById("filters");
+      var chipsWrap = document.createElement("div");
+      chipsWrap.style.display = "contents";
+      filtersEl.insertBefore(chipsWrap, filtersEl.firstChild);
+      function renderChips() {
+        var html = '<button type="button" class="chip" data-cat="all" aria-pressed="' + (activeCat === "all") + '">' + I18N[lang].all + '</button>';
+        CATS.forEach(function(c) {
+          html += '<button type="button" class="chip" data-cat="' + c.id + '" aria-pressed="' + (activeCat === c.id) + '">' + esc(T(c.zh, c.en)) + '</button>';
+        });
+        chipsWrap.innerHTML = html;
+        var btns = chipsWrap.querySelectorAll(".chip");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].addEventListener("click", function() {
+            activeCat = this.getAttribute("data-cat");
+            renderChips(); applyFilter();
+          });
+        }
+      }
+      var qEl = document.getElementById("q");
+      qEl.addEventListener("input", applyFilter);
+      function applyFilter() {
+        var q = qEl.value.trim().toLowerCase();
+        var anyVisible = false;
+        var sections = sectionsEl.querySelectorAll("section.cat");
+        sections.forEach(function(sec) {
+          var catOk = activeCat === "all" || sec.getAttribute("data-cat") === activeCat;
+          var secVisible = false;
+          sec.querySelectorAll(".card").forEach(function(card) {
+            var ok = catOk && (!q || card.getAttribute("data-search").indexOf(q) !== -1);
+            card.style.display = ok ? "" : "none";
+            if (ok) { secVisible = true; anyVisible = true; }
+          });
+          sec.style.display = secVisible ? "" : "none";
+        });
+        document.getElementById("no-results").style.display = anyVisible ? "none" : "block";
+      }
+
+      /* ================= checker ================= */
+      var ckTest = document.getElementById("ck-test");
+      var ckSex = document.getElementById("ck-sex");
+      var ckVal = document.getElementById("ck-val");
+      var ckMarker = document.getElementById("ck-marker");
+      var ckVerdict = document.getElementById("ck-verdict");
+      function renderCheckerOptions() {
+        var cur = ckTest.value;
+        var html = "";
+        CATS.forEach(function(c) {
+          var inner = "";
+          TESTS.forEach(function(t) {
+            if (t.cat === c.id && CK[t.id]) inner += '<option value="' + t.id + '">' + esc(T(t.zh, t.en)) + ' (' + esc(t.abbr) + ')</option>';
+          });
+          if (inner) html += '<optgroup label="' + esc(T(c.zh, c.en)) + '">' + inner + '</optgroup>';
+        });
+        ckTest.innerHTML = html;
+        if (cur && CK[cur]) ckTest.value = cur;
+      }
+      function drawBar() {
+        var t = byId[ckTest.value]; if (!t) return;
+        var cfg = CK[t.id];
+        var zones = cfg.zones(ckSex.value);
+        var span = cfg.max - cfg.min;
+        var html = "";
+        var prev = cfg.min;
+        zones.forEach(function(z) {
+          var end = Math.min(z.to, cfg.max);
+          var w = Math.max(0, (end - prev) / span * 100);
+          html += '<div class="seg ' + z.cls + '" style="width:' + w + '%"></div>';
+          prev = end;
+        });
+        document.getElementById("ck-bar").innerHTML = html + '<div class="marker" id="ck-marker"></div>';
+        ckMarker = document.getElementById("ck-marker");
+        document.getElementById("ck-min").textContent = cfg.min;
+        document.getElementById("ck-max").textContent = cfg.max;
+        document.getElementById("ck-unit").textContent = t.unit;
+        document.getElementById("ck-val-label").textContent = I18N[lang].ckValue + " (" + t.unit + ")";
+        updateVerdict();
+      }
+      function updateVerdict() {
+        var t = byId[ckTest.value]; if (!t) return;
+        var cfg = CK[t.id];
+        var raw = ckVal.value.trim();
+        if (raw === "" || isNaN(parseFloat(raw))) {
+          ckMarker.style.display = "none";
+          ckVerdict.innerHTML = '<span class="hint">' + I18N[lang].ckEmpty + '</span>';
+          return;
+        }
+        var v = parseFloat(raw);
+        var zones = cfg.zones(ckSex.value);
+        var zone = zones[zones.length - 1];
+        for (var i = 0; i < zones.length; i++) { if (v < zones[i].to) { zone = zones[i]; break; } }
+        var pct = (v - cfg.min) / (cfg.max - cfg.min) * 100;
+        pct = Math.max(0, Math.min(100, pct));
+        ckMarker.style.display = "block";
+        ckMarker.style.left = pct + "%";
+        var label = T(zone.zh, zone.en);
+        ckVerdict.innerHTML = '<span class="pill ' + zone.cls + '">' + esc(label) + '</span>' +
+          esc(I18N[lang].verdictIn) + ' <b>' + v + ' ' + esc(t.unit) + '</b> — ' + esc(label) + ' ' + esc(I18N[lang].verdictZone) + '.';
+      }
+      ckTest.addEventListener("change", drawBar);
+      ckSex.addEventListener("change", drawBar);
+      ckVal.addEventListener("input", updateVerdict);
+
+      /* ================= language ================= */
+      function setLang(l) {
+        lang = l;
+        document.documentElement.lang = l === "zh" ? "zh-CN" : "en";
+        document.getElementById("btn-zh").setAttribute("aria-pressed", l === "zh");
+        document.getElementById("btn-en").setAttribute("aria-pressed", l === "en");
+        var dict = I18N[l];
+        document.querySelectorAll("[data-i18n]").forEach(function(el) {
+          var k = el.getAttribute("data-i18n");
+          if (dict[k] !== undefined) el.innerHTML = dict[k];
+        });
+        document.querySelectorAll("[data-i18n-ph]").forEach(function(el) {
+          var k = el.getAttribute("data-i18n-ph");
+          if (dict[k] !== undefined) el.setAttribute("placeholder", dict[k]);
+        });
+        renderChips(); renderCards(); renderCheckerOptions(); drawBar();
+      }
+      document.getElementById("btn-zh").addEventListener("click", function() { setLang("zh"); });
+      document.getElementById("btn-en").addEventListener("click", function() { setLang("en"); });
+
+      setLang("zh");
+    </script>
+  </body>
+</html>
