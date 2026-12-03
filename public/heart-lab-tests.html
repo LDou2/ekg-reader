@@ -144,6 +144,62 @@
       .pill.lo { background: var(--lo-bg); color: var(--lo); }
       .verdict .hint { color: var(--muted); font-size: 14px; }
 
+      /* ---------- save & history ---------- */
+      .pill { display: inline-block; font-size: 13px; font-weight: 650; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+      .save-row { margin-top: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .save-btn {
+        font: inherit; font-size: 15px; font-weight: 650; cursor: pointer;
+        background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; min-height: 44px;
+      }
+      @media (prefers-color-scheme: dark) { .save-btn { color: #16181a; } }
+      .save-btn:disabled { opacity: .4; cursor: default; }
+      .save-msg { font-size: 14px; color: var(--teal); font-weight: 600; }
+      section.history {
+        margin-top: 26px; background: var(--card); border: 1px solid var(--line);
+        border-radius: 14px; box-shadow: var(--shadow); padding: 20px;
+      }
+      .hist-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .history h2 { margin: 0; font-size: 20px; }
+      .hist-count { color: var(--muted); font-size: 14px; }
+      .clear-btn {
+        margin-left: auto; font: inherit; font-size: 13.5px; background: transparent;
+        border: 1px solid var(--line); color: var(--muted); border-radius: 999px;
+        padding: 6px 14px; cursor: pointer; min-height: 36px;
+      }
+      .clear-btn:hover { color: var(--bad); border-color: var(--bad); }
+      .privacy-note {
+        margin: 14px 0 6px; background: var(--teal-soft);
+        border: 1px solid color-mix(in srgb, var(--teal) 40%, var(--line));
+        border-radius: 10px; padding: 13px 15px; font-size: 15px; font-weight: 600;
+        display: flex; gap: 10px; align-items: flex-start; line-height: 1.5;
+      }
+      .privacy-note svg { flex: none; margin-top: 2px; color: var(--teal); }
+      .hist-list { display: flex; flex-direction: column; }
+      .hist-row {
+        display: grid; grid-template-columns: 42px 148px 1fr auto auto 34px;
+        grid-template-areas: "seq date name val pill del";
+        gap: 4px 10px; align-items: center; padding: 10px 2px;
+        border-top: 1px solid var(--line); font-size: 14.5px;
+      }
+      .hist-row .seq { grid-area: seq; color: var(--faint); font-variant-numeric: tabular-nums; font-size: 13px; }
+      .hist-row .date { grid-area: date; color: var(--muted); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+      .hist-row .tname { grid-area: name; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+      .hist-row .tname .abbr2 { color: var(--faint); font-weight: 400; font-size: 12.5px; }
+      .hist-row .val { grid-area: val; font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+      .hist-row .verdict-pill { grid-area: pill; }
+      .hist-row .del {
+        grid-area: del; border: 0; background: transparent; color: var(--faint);
+        font-size: 19px; cursor: pointer; border-radius: 6px; min-height: 32px; width: 32px; line-height: 1; padding: 0;
+      }
+      .hist-row .del:hover { color: var(--bad); }
+      .hist-empty { color: var(--muted); font-size: 14.5px; padding: 14px 0 2px; margin: 0; }
+      @media (max-width: 720px) {
+        .hist-row {
+          grid-template-columns: 30px 1fr auto 32px;
+          grid-template-areas: "seq name val del" "seq date pill del";
+        }
+      }
+
       /* ---------- filters ---------- */
       .filters { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
       .filters .chip {
@@ -270,6 +326,24 @@
           <div class="bar-scale"><span id="ck-min"></span><span id="ck-unit"></span><span id="ck-max"></span></div>
         </div>
         <div class="verdict" id="ck-verdict"><span class="hint" data-i18n="ckEmpty">在上面输入数值后，这里会显示它所在的区间。</span></div>
+        <div class="save-row">
+          <button type="button" class="save-btn" id="ck-save" data-i18n="saveBtn" disabled>保存这条记录</button>
+          <span class="save-msg" id="save-msg" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="history" aria-labelledby="hist-h">
+        <div class="hist-head">
+          <h2 id="hist-h" class="serif" data-i18n="histTitle">我的检查记录</h2>
+          <span class="hist-count" id="hist-count"></span>
+          <button type="button" class="clear-btn" id="hist-clear" data-i18n="clearAll">清空全部</button>
+        </div>
+        <div class="privacy-note" role="note">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span data-i18n="privNote">你的记录只保存在本机浏览器中，不会上传到任何服务器。</span>
+        </div>
+        <div class="hist-list" id="hist-list"></div>
+        <p class="hist-empty" id="hist-empty" data-i18n="histEmpty">还没有保存的记录。</p>
       </section>
 
       <div class="filters" id="filters">
@@ -300,9 +374,14 @@
           note2: "2. 血脂的「目标值」因人而异：已经得过心梗、放过支架或有糖尿病的人，医生给的目标通常比一般人更严。",
           note3: "3. 有些项目是看长期风险（血脂），有些是看当下有没有心肌损伤（肌钙蛋白）——用途完全不同，别混为一谈。",
           checkerTitle: "输入你的数值，看看落在哪个区间",
-          checkerSub: "选一个项目、填入化验单上的数字，指针会标出它在参考区间中的位置。仅供理解化验单，不能代替医生诊断。",
+          checkerSub: "选一个项目、填入化验单上的数字，指针会标出它在参考区间中的位置。点「保存这条记录」即可把结果存进下方的记录区。仅供理解化验单，不能代替医生诊断。",
           ckTest: "项目", ckSex: "性别（部分项目分男女）", ckMale: "男", ckFemale: "女",
           ckValue: "数值", ckEmpty: "在上面输入数值后，这里会显示它所在的区间。",
+          saveBtn: "保存这条记录", savedMsg: "已保存 ✓",
+          histTitle: "我的检查记录", clearAll: "清空全部", delLabel: "删除这条记录",
+          privNote: "你的记录只保存在本机浏览器中，不会上传到任何服务器。最多保存 100 条，满了以后新记录会替换最早的一条；清除浏览器数据会一并删除这些记录。",
+          histEmpty: "还没有保存的记录。在上面的区间检查里输入数值，再点「保存这条记录」，结果就会存到这里。",
+          histCount: function(n) { return "共 " + n + " / 100 条"; },
           searchPh: "搜索：胆固醇、BNP、肌钙蛋白…",
           noResults: "没有找到匹配的项目，换个关键词试试。",
           all: "全部",
@@ -325,9 +404,14 @@
           note2: "2. Lipid targets are personal: after a heart attack, a stent, or with diabetes, your doctor's target is usually stricter than the general range.",
           note3: "3. Some tests gauge long-term risk (lipids); others detect heart-muscle injury happening right now (troponin). They answer different questions — don't mix them up.",
           checkerTitle: "Enter your value and see where it falls",
-          checkerSub: "Pick a test, type the number from your report, and the marker shows where it sits. For understanding your report only — not a diagnosis.",
+          checkerSub: "Pick a test, type the number from your report, and the marker shows where it sits. Tap “Save this result” to keep it in the records below. For understanding your report only — not a diagnosis.",
           ckTest: "Test", ckSex: "Sex (some ranges differ)", ckMale: "Male", ckFemale: "Female",
           ckValue: "Value", ckEmpty: "Enter a value above and this will show which zone it falls in.",
+          saveBtn: "Save this result", savedMsg: "Saved ✓",
+          histTitle: "My saved results", clearAll: "Clear all", delLabel: "Delete this record",
+          privNote: "Your records are saved only in this browser on your device — they are never uploaded to any server. Up to 100 records are kept; once full, each new record replaces the oldest one. Clearing your browser data will also delete these records.",
+          histEmpty: "No saved records yet. Enter a value in the checker above and tap “Save this result” — it will appear here.",
+          histCount: function(n) { return n + " of 100 saved"; },
           searchPh: "Search: cholesterol, BNP, troponin…",
           noResults: "No matching tests — try another keyword.",
           all: "All",
@@ -737,6 +821,9 @@
       var ckVal = document.getElementById("ck-val");
       var ckMarker = document.getElementById("ck-marker");
       var ckVerdict = document.getElementById("ck-verdict");
+      var ckSave = document.getElementById("ck-save");
+      var saveMsg = document.getElementById("save-msg");
+      var lastEval = null;
       function renderCheckerOptions() {
         var cur = ckTest.value;
         var html = "";
@@ -777,6 +864,9 @@
         var raw = ckVal.value.trim();
         if (raw === "" || isNaN(parseFloat(raw))) {
           ckMarker.style.display = "none";
+          lastEval = null;
+          ckSave.disabled = true;
+          saveMsg.textContent = "";
           ckVerdict.innerHTML = '<span class="hint">' + I18N[lang].ckEmpty + '</span>';
           return;
         }
@@ -784,6 +874,8 @@
         var zones = cfg.zones(ckSex.value);
         var zone = zones[zones.length - 1];
         for (var i = 0; i < zones.length; i++) { if (v < zones[i].to) { zone = zones[i]; break; } }
+        lastEval = { testId: t.id, sex: ckSex.value, value: v, cls: zone.cls, zoneZh: zone.zh, zoneEn: zone.en };
+        ckSave.disabled = false;
         var pct = (v - cfg.min) / (cfg.max - cfg.min) * 100;
         pct = Math.max(0, Math.min(100, pct));
         ckMarker.style.display = "block";
@@ -795,6 +887,85 @@
       ckTest.addEventListener("change", drawBar);
       ckSex.addEventListener("change", drawBar);
       ckVal.addEventListener("input", updateVerdict);
+
+      /* ================= saved history (this browser only, max 100, ring) ================= */
+      var HIST_KEY = "heart-lab-history-v1";
+      var HIST_MAX = 100;
+      var hist = { next: 1, rows: [] };
+      try {
+        var rawHist = localStorage.getItem(HIST_KEY);
+        if (rawHist) {
+          var parsed = JSON.parse(rawHist);
+          if (parsed && parsed.rows && typeof parsed.next === "number") hist = parsed;
+        }
+      } catch (e) { /* storage unavailable — history still works for this session */ }
+      function persistHist() {
+        try { localStorage.setItem(HIST_KEY, JSON.stringify(hist)); } catch (e) {}
+      }
+      var histList = document.getElementById("hist-list");
+      var histEmpty = document.getElementById("hist-empty");
+      var histCount = document.getElementById("hist-count");
+      var histClear = document.getElementById("hist-clear");
+      function fmtDate(ts) {
+        var d = new Date(ts);
+        return d.toLocaleDateString(lang === "zh" ? "zh-CN" : "en-US", { year: "numeric", month: "2-digit", day: "2-digit" }) +
+               " " + d.toLocaleTimeString(lang === "zh" ? "zh-CN" : "en-US", { hour: "2-digit", minute: "2-digit" });
+      }
+      function renderHistory() {
+        histCount.textContent = I18N[lang].histCount(hist.rows.length);
+        histClear.style.display = hist.rows.length ? "" : "none";
+        histEmpty.style.display = hist.rows.length ? "none" : "";
+        var html = "";
+        hist.rows.forEach(function(r, i) {
+          var t = byId[r.testId];
+          var name = t ? T(t.zh, t.en) : r.testId;
+          var abbr = t ? t.abbr : "";
+          html += '<div class="hist-row">' +
+            '<span class="seq">#' + r.seq + '</span>' +
+            '<span class="date">' + esc(fmtDate(r.ts)) + '</span>' +
+            '<span class="tname">' + esc(name) + (abbr ? ' <span class="abbr2">' + esc(abbr) + '</span>' : '') + '</span>' +
+            '<span class="val">' + r.value + ' ' + esc(r.unit) + '</span>' +
+            '<span class="pill verdict-pill ' + r.cls + '">' + esc(T(r.zoneZh, r.zoneEn)) + '</span>' +
+            '<button type="button" class="del" data-i="' + i + '" aria-label="' + esc(I18N[lang].delLabel) + '">×</button>' +
+            '</div>';
+        });
+        histList.innerHTML = html;
+        var dels = histList.querySelectorAll(".del");
+        for (var j = 0; j < dels.length; j++) {
+          dels[j].addEventListener("click", function() {
+            var idx = parseInt(this.getAttribute("data-i"), 10);
+            hist.rows.splice(idx, 1);
+            persistHist();
+            renderHistory();
+          });
+        }
+      }
+      ckSave.addEventListener("click", function() {
+        if (!lastEval) return;
+        var t = byId[lastEval.testId];
+        if (!t) return;
+        hist.rows.unshift({
+          seq: hist.next,
+          ts: Date.now(),
+          testId: t.id,
+          sex: lastEval.sex,
+          value: lastEval.value,
+          unit: t.unit,
+          cls: lastEval.cls,
+          zoneZh: lastEval.zoneZh,
+          zoneEn: lastEval.zoneEn
+        });
+        if (hist.rows.length > HIST_MAX) hist.rows.length = HIST_MAX;
+        hist.next = hist.next >= HIST_MAX ? 1 : hist.next + 1;
+        persistHist();
+        renderHistory();
+        saveMsg.textContent = I18N[lang].savedMsg;
+      });
+      histClear.addEventListener("click", function() {
+        hist.rows = [];
+        persistHist();
+        renderHistory();
+      });
 
       /* ================= language ================= */
       function setLang(l) {
@@ -811,7 +982,7 @@
           var k = el.getAttribute("data-i18n-ph");
           if (dict[k] !== undefined) el.setAttribute("placeholder", dict[k]);
         });
-        renderChips(); renderCards(); renderCheckerOptions(); drawBar();
+        renderChips(); renderCards(); renderCheckerOptions(); drawBar(); renderHistory();
       }
       document.getElementById("btn-zh").addEventListener("click", function() { setLang("zh"); });
       document.getElementById("btn-en").addEventListener("click", function() { setLang("en"); });
