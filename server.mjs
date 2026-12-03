@@ -131,6 +131,10 @@ http.createServer(async (req, res) => {
       try { const data = await fs.readFile(path.join(HERE, 'public/ekg-devices.html')); res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }); return res.end(data); }
       catch { return json(res, 404, { error: 'unknown' }); }
     }
+    if (req.method === 'GET' && u.pathname === '/heart-lab-tests.html') {
+      try { const data = await fs.readFile(path.join(HERE, 'public/heart-lab-tests.html')); res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }); return res.end(data); }
+      catch { return json(res, 404, { error: 'unknown' }); }
+    }
     if (req.method === 'GET' && (u.pathname.startsWith('/results/') || u.pathname.startsWith('/voice-samples/'))) {
       const name = decodeURIComponent(u.pathname.split('/').pop());
       if (!/^[\w.()\-一-鿿 ]+\.(jpe?g|png|webp|mp3)$/i.test(name)) return json(res, 404, { error: 'unknown' });
